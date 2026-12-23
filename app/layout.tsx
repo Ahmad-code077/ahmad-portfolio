@@ -58,6 +58,7 @@ const personSchema = {
   alternateName: ["Muhammad Ahmad"],
   url: SITE_URL,
   image: `${SITE_URL}/portrait.jpg`,
+  email: "mailto:its.ahmad.se@gmail.com",
   jobTitle: "Senior Software Engineer",
   worksFor: { "@type": "Organization", name: "Algotix.ai" },
   knowsAbout: ["AI systems", "Distributed systems", "RAG pipelines", "Backend engineering"],

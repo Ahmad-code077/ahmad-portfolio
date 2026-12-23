@@ -198,8 +198,8 @@ export const experience: Experience[] = [
 export const contactLinks: ContactLink[] = [
     {
         platform: "Email",
-        label: "ahmadeveloper077@gmail.com",
-        url: "mailto:ahmadeveloper077@gmail.com",
+        label: "its.ahmad.se@gmail.com",
+        url: "mailto:its.ahmad.se@gmail.com",
     },
     {
         platform: "GitHub",
