@@ -10,8 +10,8 @@ export const profile: Profile = {
     role: "Senior Software Engineer",
     focus: "AI systems and distributed systems",
     company: "Algotix.ai",
-    // Set to a path under /public (for example "/portrait.jpg") to replace the placeholder.
-    portrait: undefined,
+    // Path under /public; initials show in the header when unset.
+    portrait: "/portrait.jpg",
     bookingUrl: "https://cal.com/muhammad-ahmad-xe45po/intro-call",
 };
 

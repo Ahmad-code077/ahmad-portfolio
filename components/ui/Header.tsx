@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { goTo } from '@/lib/scroll';
 import { contactLinks, profile } from '@/lib/data';
 import { MailIcon } from '@/components/ui/Icons';
+import { AvatarZoom } from '@/components/ui/AvatarZoom';
 
 const NAV_LINKS = [
     { id: 'experience', label: 'Experience' },
@@ -41,22 +42,27 @@ export const Header: React.FC = () => {
             }`}
         >
             <div className="mx-auto max-w-3xl px-6 h-16 flex items-center justify-between">
-                <a
-                    href="#top"
-                    onClick={(e) => {
-                        e.preventDefault();
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className="flex items-center gap-3 text-[15px] font-medium"
-                >
-                    <span
-                        aria-hidden="true"
-                        className="grid size-7 place-items-center rounded-full bg-ink text-paper text-[11px] font-medium"
+                <div className="flex items-center gap-3 text-[15px] font-medium">
+                    {profile.portrait ? (
+                        <AvatarZoom src={profile.portrait} label={profile.name} />
+                    ) : (
+                        <span
+                            aria-hidden="true"
+                            className="grid size-8 place-items-center rounded-full bg-ink text-paper text-[11px] font-medium"
+                        >
+                            {initials}
+                        </span>
+                    )}
+                    <a
+                        href="#top"
+                        onClick={(e) => {
+                            e.preventDefault();
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
                     >
-                        {initials}
-                    </span>
-                    {profile.name}
-                </a>
+                        {profile.name}
+                    </a>
+                </div>
 
                 <nav aria-label="Primary" className="hidden sm:flex items-center gap-6 text-[15px] text-soft">
                     {NAV_LINKS.map((link) => (
