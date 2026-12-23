@@ -1,75 +1,69 @@
-'use client';
-
-import React, { useEffect, useRef } from 'react';
-import { setupFadeInUp } from '@/lib/animations';
-import { BentoGallery } from '@/components/ui/BentoGallery';
-
-const galleryImages = [
-    { src: '/test.jpeg', alt: 'Code and Technology' },
-    { src: '/test.jpeg', alt: 'Development' },
-    { src: '/test.jpeg', alt: 'Engineering' },
-    { src: '/test.jpeg', alt: 'Innovation' },
-    { src: '/test.jpeg', alt: 'Problem Solving' },
-    { src: '/test.jpeg', alt: 'Full Stack' },
-    { src: '/test.jpeg', alt: 'Backend Systems' },
-];
+import Image from 'next/image';
+import { profile } from '@/lib/data';
 
 const facts = [
-    { label: 'Role', value: 'Backend & AI Engineer' },
-    { label: 'Focus', value: 'Real-time systems, RAG pipelines' },
-    { label: 'Currently', value: 'Algotix.ai' },
-    { label: 'Experience', value: '2+ years' },
-    { label: 'Shipped', value: '10+ live projects' },
+    { label: 'Role', value: profile.role },
+    { label: 'Focus', value: profile.focus },
+    { label: 'Currently', value: profile.company },
+    { label: 'Core stack', value: 'Node.js, Python, PostgreSQL, RabbitMQ' },
 ];
 
-export const About: React.FC = () => {
-    const contentRef = useRef<HTMLDivElement>(null);
+export const About: React.FC = () => (
+    <section id="about" className="w-full pt-28 pb-20 md:pt-40 md:pb-28">
+        <div className="mx-auto max-w-6xl px-6 md:px-10">
+            <h2 className="max-w-4xl text-4xl md:text-6xl font-semibold">
+                I build the AI pipelines and distributed backends behind products that have to stay
+                fast under real traffic.
+            </h2>
 
-    useEffect(() => {
-        const cleanup = setupFadeInUp(contentRef.current);
-        return cleanup;
-    }, []);
-
-    return (
-        <div id="about" title="About Me">
-            {/* Bento Gallery */}
-            <BentoGallery images={galleryImages} />
-
-            {/* About Content */}
-            <div className="w-full py-20 px-6 md:px-8">
-                <div
-                    ref={contentRef}
-                    className="container max-w-5xl grid md:grid-cols-[1fr_260px] gap-10 md:gap-16"
-                >
-                    <div className="space-y-5 max-w-prose">
-                        <p className="text-lg md:text-xl text-text-secondary leading-relaxed">
-                            I&apos;m Muhammad Ahmad, a full-stack engineer with 2+ years building
-                            production systems — real-time chat, payments, and healthcare platforms
-                            like Xissed and SurgeryTrust.
-                        </p>
-                        <p className="text-lg md:text-xl text-text-secondary leading-relaxed">
-                            At <span className="text-primary font-semibold">Algotix.ai</span> I build
-                            AI pipelines and RAG systems. Before that: social platforms, booking
-                            flows, and the backend plumbing — queues, auth, schemas — that keeps them
-                            running under load.
-                        </p>
-                        <p className="text-lg md:text-xl text-text-secondary leading-relaxed">
-                            I care about systems that stay fast and correct after the demo ends:
-                            clean schemas, sane queues, and code a teammate can still read six months
-                            later.
-                        </p>
-                    </div>
-
-                    <dl className="space-y-4 border-t md:border-t-0 md:border-l border-border/20 pt-6 md:pt-0 md:pl-8">
-                        {facts.map((fact) => (
-                            <div key={fact.label}>
-                                <dt className="font-mono text-xs text-text-tertiary">{fact.label}</dt>
-                                <dd className="text-foreground font-medium mt-0.5">{fact.value}</dd>
-                            </div>
-                        ))}
-                    </dl>
+            <div className="mt-16 md:mt-24 grid md:grid-cols-12 gap-x-10 gap-y-12">
+                <div className="md:col-span-4">
+                    {profile.portrait ? (
+                        <Image
+                            src={profile.portrait}
+                            alt={`Portrait of ${profile.name}`}
+                            width={800}
+                            height={1000}
+                            className="w-full aspect-[4/5] object-cover"
+                        />
+                    ) : (
+                        <div
+                            className="placeholder-frame w-full aspect-[4/5] flex items-end p-4"
+                            role="img"
+                            aria-label="Portrait placeholder"
+                        >
+                            <p className="font-display text-sm text-soft">Portrait goes here</p>
+                        </div>
+                    )}
                 </div>
+
+                <div className="md:col-span-5 space-y-5">
+                    <p>
+                        I&apos;m {profile.name}, a software engineer focused on AI systems and
+                        distributed systems. I&apos;ve shipped real-time chat, payments, and
+                        healthcare platforms such as Xissed and SurgeryTrust.
+                    </p>
+                    <p>
+                        At {profile.company} I build RAG pipelines and the infrastructure around
+                        them: message queues, caching, and scheduled jobs on Hetzner and AWS. Before
+                        that I built social platforms and booking flows, including the auth, schemas,
+                        and queues that keep them running.
+                    </p>
+                    <p>
+                        I care about systems that stay correct after the demo ends: clear schemas,
+                        predictable queues, and code a teammate can still read six months later.
+                    </p>
+                </div>
+
+                <dl className="md:col-span-3 space-y-5">
+                    {facts.map((fact) => (
+                        <div key={fact.label}>
+                            <dt className="font-display text-sm text-soft">{fact.label}</dt>
+                            <dd className="font-display font-medium">{fact.value}</dd>
+                        </div>
+                    ))}
+                </dl>
             </div>
         </div>
-    );
-};
+    </section>
+);

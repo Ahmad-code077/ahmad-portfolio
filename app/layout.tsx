@@ -1,43 +1,43 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
-import { CursorProvider } from "@/components/providers/CursorProvider";
+import { Inter, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 
-const plexSans = IBM_Plex_Sans({
-  variable: "--font-plex-sans",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
 });
 
 const plexMono = IBM_Plex_Mono({
   variable: "--font-plex-mono",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500"],
 });
 
+const TITLE = "Muhammad Ahmad | Senior Software Engineer";
+const DESCRIPTION =
+  "Senior software engineer building AI systems and distributed backends: RAG pipelines, message queues, and real-time platforms that stay fast under load.";
+
 export const metadata: Metadata = {
-  title: "Ahmad | Full Stack + AI Engineer",
-  description:
-    "Senior Full Stack Engineer specializing in distributed systems, backend architecture, and AI-powered applications. Building scalable systems that handle millions of operations.",
+  title: TITLE,
+  description: DESCRIPTION,
   keywords: [
-    "Full Stack Engineer",
-    "Backend Engineer",
+    "Senior Software Engineer",
     "AI Systems",
     "Distributed Systems",
+    "RAG",
+    "Backend Engineer",
     "Node.js",
-    "React",
     "Next.js",
     "TypeScript",
   ],
-  authors: [{ name: "Ahmad" }],
+  authors: [{ name: "Muhammad Ahmad" }],
   openGraph: {
     type: "website",
     locale: "en_US",
     url: "https://yoursite.com",
-    title: "Ahmad | Full Stack + AI Engineer",
-    description:
-      "Senior Full Stack Engineer specializing in distributed systems, backend architecture, and AI-powered applications.",
-    siteName: "Ahmad's Portfolio",
+    title: TITLE,
+    description: DESCRIPTION,
+    siteName: "Muhammad Ahmad",
   },
 };
 
@@ -49,11 +49,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${plexSans.variable} ${plexMono.variable} h-full antialiased`}
+      className={`${inter.variable} ${plexMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
-        <CursorProvider>{children}</CursorProvider>
-      </body>
+      <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
 }

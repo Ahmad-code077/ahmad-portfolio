@@ -3,7 +3,17 @@
  * Real experience, projects, and skills from resume
  */
 
-import { Project, Experience, Skill, ContactLink, SkillCategory } from "./types";
+import { Project, Experience, Skill, ContactLink, SkillCategory, Profile } from "./types";
+
+export const profile: Profile = {
+    name: "Muhammad Ahmad",
+    role: "Senior Software Engineer",
+    focus: "AI systems and distributed systems",
+    company: "Algotix.ai",
+    // Set to a path under /public (for example "/portrait.jpg") to replace the placeholder.
+    portrait: undefined,
+    bookingUrl: "https://cal.com/muhammad-ahmad-xe45po/intro-call",
+};
 
 export const skills: Skill[] = [
     // Frontend
@@ -571,8 +581,15 @@ export const experience: Experience[] = [
     },
 ];
 
+export const categoryLabels: Record<SkillCategory["category"], string> = {
+    "AI/Systems": "AI and automation",
+    Backend: "Backend and data",
+    Frontend: "Frontend",
+    DevOps: "Infrastructure",
+};
+
 export const skillsByCategory = (): SkillCategory[] => {
-    const categories = ["Frontend" as const, "Backend" as const, "AI/Systems" as const, "DevOps" as const];
+    const categories = ["AI/Systems" as const, "Backend" as const, "Frontend" as const, "DevOps" as const];
 
     return categories.map((category) => ({
         category,

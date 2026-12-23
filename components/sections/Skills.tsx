@@ -1,54 +1,18 @@
-'use client';
+import { categoryLabels, skillsByCategory } from '@/lib/data';
 
-import React, { useEffect, useRef } from 'react';
-import { skillsByCategory } from '@/lib/data';
-import { Section } from '@/components/ui/Section';
-import { setupStaggerChildren } from '@/lib/animations';
+export const Skills: React.FC = () => (
+    <section id="skills" className="mt-28 scroll-mt-20">
+        <h2 className="text-[15px] text-soft">Skills</h2>
 
-const levelClasses: Record<string, string> = {
-    Expert: 'border-primary/60 text-primary bg-primary/10',
-    Advanced: 'border-border/40 text-foreground/80',
-    Intermediate: 'border-border/20 text-text-tertiary',
-};
-
-export const Skills: React.FC = () => {
-    const containerRef = useRef<HTMLDivElement>(null);
-
-    useEffect(() => {
-        const cleanup = setupStaggerChildren(containerRef.current, '.stack-row', 0.1);
-        return cleanup;
-    }, []);
-
-    return (
-        <Section
-            id="skills"
-            title="Stack"
-            subtitle="What I reach for, grouped by where it sits in the system."
-            bgColor="background"
-        >
-            <div ref={containerRef}>
-                {skillsByCategory().map((category, index, all) => (
-                    <div
-                        key={category.category}
-                        className={`stack-row flex flex-col md:flex-row md:items-baseline gap-3 md:gap-8 py-6 ${index < all.length - 1 ? 'border-b border-border/20' : ''
-                            }`}
-                    >
-                        <h3 className="font-mono text-sm text-text-tertiary md:w-36 shrink-0">
-                            {category.category}
-                        </h3>
-                        <div className="flex flex-wrap gap-2">
-                            {category.skills.map((skill) => (
-                                <span
-                                    key={skill.id}
-                                    className={`px-3 py-1.5 rounded-full text-sm font-mono border ${levelClasses[skill.level]}`}
-                                >
-                                    {skill.name}
-                                </span>
-                            ))}
-                        </div>
-                    </div>
-                ))}
-            </div>
-        </Section>
-    );
-};
+        <dl className="mt-8 space-y-7">
+            {skillsByCategory().map(({ category, skills }) => (
+                <div key={category} className="grid gap-1 sm:grid-cols-[9.5rem_1fr] sm:gap-6">
+                    <dt className="text-[17px]">{categoryLabels[category]}</dt>
+                    <dd className="text-[17px] leading-relaxed text-soft">
+                        {skills.map((skill) => skill.name).join(', ')}
+                    </dd>
+                </div>
+            ))}
+        </dl>
+    </section>
+);

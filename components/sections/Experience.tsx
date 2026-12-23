@@ -1,77 +1,93 @@
 'use client';
 
-import React, { useEffect } from 'react';
-import { setupStaggerChildren } from '@/lib/animations';
+import { useEffect, useRef } from 'react';
 import { experience } from '@/lib/data';
-import { Badge } from '@/components/ui/Badge';
-import { Section } from '@/components/ui/Section';
+import { Details } from '@/components/ui/Details';
 
+/**
+ * Vertical timeline whose line fills in as you scroll. The fill and the dots
+ * are updated straight on the DOM from one rAF-throttled scroll handler so
+ * scrolling never triggers a React render.
+ */
 export const Experience: React.FC = () => {
-    const containerRef = React.useRef<HTMLDivElement>(null);
+    const listRef = useRef<HTMLOListElement>(null);
+    const fillRef = useRef<HTMLSpanElement>(null);
 
     useEffect(() => {
-        const cleanup = setupStaggerChildren(containerRef.current, '.experience-item', 0.12);
-        return cleanup;
+        const list = listRef.current;
+        const fill = fillRef.current;
+        if (!list || !fill) return;
+
+        const dots = Array.from(list.querySelectorAll<HTMLElement>('[data-dot]'));
+        let frame = 0;
+
+        const update = () => {
+            frame = 0;
+            const mark = window.innerHeight * 0.6;
+            const rect = list.getBoundingClientRect();
+            const height = Math.max(0, Math.min(mark - rect.top - 8, rect.height - 8));
+            fill.style.height = `${height}px`;
+            dots.forEach((dot) => {
+                dot.dataset.reached = String(dot.getBoundingClientRect().top + 5 < mark);
+            });
+        };
+        const schedule = () => {
+            if (!frame) frame = requestAnimationFrame(update);
+        };
+
+        update();
+        window.addEventListener('scroll', schedule, { passive: true });
+        window.addEventListener('resize', schedule);
+        return () => {
+            cancelAnimationFrame(frame);
+            window.removeEventListener('scroll', schedule);
+            window.removeEventListener('resize', schedule);
+        };
     }, []);
 
     return (
-        <Section id="experience" title="Experience" bgColor="surface">
-            <div className="space-y-8 md:space-y-10" ref={containerRef}>
-                {experience.map((exp, index) => (
-                    <div key={exp.id} className="experience-item relative pl-6 md:pl-8 pb-8">
-                        {/* Timeline dot */}
-                        <div className="absolute left-0 top-2 w-3 h-3 bg-primary rounded-full" />
+        <section id="experience" className="mt-28 scroll-mt-20">
+            <h2 className="text-[15px] text-soft">Experience</h2>
 
-                        {/* Timeline line (not on last item) */}
-                        {index < experience.length - 1 && (
-                            <div className="absolute left-1.5 top-6 bottom-0 w-0.5 bg-border" />
-                        )}
+            <ol ref={listRef} className="relative mt-8">
+                <span aria-hidden="true" className="absolute left-[5px] top-2 bottom-0 w-px bg-line" />
+                <span
+                    ref={fillRef}
+                    aria-hidden="true"
+                    className="absolute left-[5px] top-2 w-px bg-ink"
+                    style={{ height: 0 }}
+                />
 
-                        {/* Content */}
-                        <div className="bg-background border border-border rounded-lg p-5 md:p-6">
-                            {/* Header */}
-                            <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-3 mb-4">
-                                <div>
-                                    <h3 className="text-lg md:text-xl font-bold text-foreground">
-                                        {exp.title}
-                                    </h3>
-                                    <p className="text-primary text-base md:text-lg font-semibold mt-1">
-                                        {exp.company}
-                                    </p>
-                                </div>
-                                <p className="text-text-secondary text-sm whitespace-nowrap">
-                                    {exp.period.start} – {exp.period.end}
-                                </p>
-                            </div>
+                {experience.map((job) => (
+                    <li key={job.id} className="relative pl-9 pb-14 last:pb-0">
+                        <span
+                            data-dot
+                            data-reached="false"
+                            aria-hidden="true"
+                            className="absolute left-0 top-[9px] size-[11px] rounded-full border border-line bg-paper transition-colors motion-reduce:transition-none data-[reached=true]:border-ink data-[reached=true]:bg-ink"
+                        />
 
-                            {/* Description */}
-                            <p className="text-text-secondary mb-4 text-sm md:text-base">{exp.description}</p>
-
-                            {/* Impact */}
-                            <div className="mb-5">
-                                <p className="text-sm font-semibold text-foreground mb-2">Impact:</p>
-                                <ul className="space-y-1.5 md:space-y-2">
-                                    {exp.impact.map((point, i) => (
-                                        <li key={i} className="text-text-secondary text-sm flex gap-2">
-                                            <span className="text-primary">•</span>
-                                            <span>{point}</span>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-
-                            {/* Tech Stack */}
-                            <div className="flex flex-wrap gap-2">
-                                {exp.technologies.map((tech) => (
-                                    <Badge key={tech} variant="secondary" className="text-xs">
-                                        {tech}
-                                    </Badge>
-                                ))}
-                            </div>
+                        <div className="flex items-baseline justify-between gap-4">
+                            <h3 className="text-lg">{job.company}</h3>
+                            <p className="shrink-0 font-mono text-xs text-soft">
+                                {job.period.start}&ndash;{job.period.end}
+                            </p>
                         </div>
-                    </div>
+                        <p className="text-soft">{job.title}</p>
+
+                        <p className="mt-4 text-[17px] leading-relaxed text-ink/90">{job.description}</p>
+
+                        <Details>
+                            <ul className="list-disc pl-5 space-y-2 marker:text-line">
+                                {job.impact.map((item) => (
+                                    <li key={item}>{item}</li>
+                                ))}
+                            </ul>
+                            <p className="font-mono text-xs text-soft">{job.technologies.join(', ')}</p>
+                        </Details>
+                    </li>
                 ))}
-            </div>
-        </Section>
+            </ol>
+        </section>
     );
 };
