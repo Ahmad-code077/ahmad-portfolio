@@ -1,7 +1,6 @@
 'use client';
 
 import React, { forwardRef, useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
 import { BOOT_HISTORY, runCommand, type HistoryEntry } from '@/lib/terminalCommands';
 
 /**
@@ -20,8 +19,7 @@ export const HeroTerminal = forwardRef<HTMLDivElement>((_props, ref) => {
 
     const inputRef = useRef<HTMLInputElement>(null);
     const containerRef = useRef<HTMLDivElement>(null);
-    const linesRef = useRef<HTMLDivElement>(null);
-
+    
     // Merge the local containerRef (needed to auto-scroll) with the ref
     // Hero.tsx forwards in (needed as the scroll-zoom fade-out target) —
     // both point at the same outer, scrollable div.
@@ -30,25 +28,6 @@ export const HeroTerminal = forwardRef<HTMLDivElement>((_props, ref) => {
         if (typeof ref === 'function') ref(node);
         else if (ref) ref.current = node;
     };
-
-    // One-time entrance: the seeded boot lines stagger in on mount.
-    useEffect(() => {
-        const mm = gsap.matchMedia();
-        mm.add('(prefers-reduced-motion: no-preference)', () => {
-            const lines = linesRef.current?.querySelectorAll('.hero-term-line');
-            if (!lines || lines.length === 0) return;
-            gsap.set(lines, { opacity: 0, y: 8 });
-            gsap.to(lines, {
-                opacity: 1,
-                y: 0,
-                duration: 0.4,
-                stagger: 0.12,
-                ease: 'power2.out',
-                delay: 0.3,
-            });
-        });
-        return () => mm.revert();
-    }, []);
 
     // Re-run on every keystroke too, not just on submit — otherwise the
     // live prompt line (not part of `history`) can grow past the bottom
@@ -105,29 +84,29 @@ export const HeroTerminal = forwardRef<HTMLDivElement>((_props, ref) => {
         <div
             ref={setContainerRef}
             onClick={focusInput}
-            className="hero-term-scroll relative px-6 py-8 sm:px-10 sm:py-10 h-[60vh] overflow-y-auto overscroll-contain cursor-text [overflow-anchor:none]"
+            className="hero-term-scroll relative px-5 py-6 h-[28rem] overflow-y-auto overscroll-contain cursor-text [overflow-anchor:none]"
         >
-            <div ref={linesRef} className="space-y-5" aria-live="polite">
+            <div className="space-y-5" aria-live="polite">
                 {history.map((entry, i) => (
-                    <div key={i} className="hero-term-line font-mono text-sm sm:text-base">
-                        <p className="text-primary">
-                            <span className="text-text-tertiary">$ </span>
+                    <div key={i} className="hero-term-line font-mono text-sm">
+                        <p className="text-term-accent">
+                            <span className="text-term-dim">$ </span>
                             {entry.cmd}
                         </p>
                         {entry.out.map((line, j) => (
-                            <p key={j} className="text-foreground/90 mt-1 pl-3 whitespace-pre-wrap break-words">
+                            <p key={j} className="text-term-fg mt-1 pl-3 whitespace-pre-wrap break-words">
                                 {line}
                             </p>
                         ))}
                     </div>
                 ))}
 
-                <div className="hero-term-line font-mono text-sm sm:text-base text-primary flex items-center flex-wrap mt-5">
-                    <span className="text-text-tertiary">$&nbsp;</span>
-                    <span className="text-primary">{input}</span>
+                <div className="hero-term-line font-mono text-sm text-term-accent flex items-center flex-wrap mt-5">
+                    <span className="text-term-dim">$&nbsp;</span>
+                    <span className="text-term-accent">{input}</span>
                     <span className="hero-term-cursor" aria-hidden="true" />
                     {!focused && (
-                        <span className="ml-3 font-sans text-xs text-text-tertiary normal-case">
+                        <span className="ml-3 font-sans text-xs text-term-dim normal-case">
                             click to type a command
                         </span>
                     )}

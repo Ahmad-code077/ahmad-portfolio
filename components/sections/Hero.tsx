@@ -1,92 +1,71 @@
-'use client';
+import { contactLinks, profile } from '@/lib/data';
+import { GoToLink } from '@/components/ui/GoToLink';
+import { CalendarIcon, DownloadIcon, GitHubIcon, LinkedInIcon, MailIcon } from '@/components/ui/Icons';
 
-import React, { useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { HeroTerminal } from './HeroTerminal';
-
-gsap.registerPlugin(ScrollTrigger);
-
-/**
- * Scroll-driven zoom intro: a terminal window scales up from the center
- * until it floods the viewport, then fades to reveal About underneath.
- * Only enhanced for JS + motion-ok visitors (see prefers-reduced-motion
- * branch below) — everyone else gets one normal, fully visible viewport.
- */
 export const Hero: React.FC = () => {
-    const trackRef = useRef<HTMLDivElement>(null);
-    const stageRef = useRef<HTMLDivElement>(null);
-    const floodRef = useRef<HTMLDivElement>(null);
-    const textRef = useRef<HTMLDivElement>(null);
-    const cueRef = useRef<HTMLDivElement>(null);
+    const email = contactLinks.find((link) => link.platform === 'Email');
+    const github = contactLinks.find((link) => link.platform === 'GitHub');
+    const linkedin = contactLinks.find((link) => link.platform === 'LinkedIn');
+    const cv = contactLinks.find((link) => link.platform === 'Resume');
 
-    useEffect(() => {
-        if (!trackRef.current || !stageRef.current || !floodRef.current || !textRef.current) return;
-
-        const mm = gsap.matchMedia();
-
-        mm.add('(prefers-reduced-motion: no-preference)', () => {
-            gsap.set(trackRef.current, { minHeight: '250vh' });
-
-            const tl = gsap.timeline({
-                defaults: { ease: 'none' },
-                scrollTrigger: {
-                    trigger: trackRef.current,
-                    start: 'top top',
-                    end: 'bottom bottom',
-                    scrub: true,
-                    pin: stageRef.current,
-                    invalidateOnRefresh: true,
-                },
-            });
-
-            tl.to(floodRef.current, { scale: 20, duration: 1 }, 0)
-                .to([textRef.current, cueRef.current], { opacity: 0, duration: 0.2 }, 0.08)
-                .to(floodRef.current, { opacity: 0, duration: 0.16 }, 0.84);
-
-            return () => {
-                gsap.set(trackRef.current, { clearProps: 'minHeight' });
-            };
-        });
-
-        document.fonts?.ready.then(() => ScrollTrigger.refresh());
-
-        return () => mm.revert();
-    }, []);
+    const iconLink = 'text-soft hover:text-ink transition-colors';
 
     return (
-        <section
-            id="hero"
-            ref={trackRef}
-            className="hero-track relative w-full min-h-screen"
-            suppressHydrationWarning
-        >
-            <div
-                ref={stageRef}
-                className="hero-stage h-screen w-full flex items-center justify-center overflow-hidden bg-background px-4 sm:px-6"
-            >
-                <div
-                    ref={floodRef}
-                    className="hero-flood origin-center relative w-[94%] sm:w-[88%] max-w-5xl rounded-xl bg-[#03070d] border border-primary/15 shadow-[0_0_80px_rgba(255,125,0,0.08)] overflow-hidden"
-                >
-                    <div className="flex items-center gap-2 px-4 py-3 border-b border-primary/10">
-                        <span className="w-2.5 h-2.5 rounded-full bg-primary/60" />
-                        <span className="w-2.5 h-2.5 rounded-full bg-primary/35" />
-                        <span className="w-2.5 h-2.5 rounded-full bg-primary/20" />
-                        <span className="ml-2 font-mono text-xs text-text-tertiary">ahmad@system — zsh</span>
-                    </div>
+        <section id="top">
+            <h1 className="text-[2rem] sm:text-5xl font-medium tracking-[-0.035em] leading-[1.08]">
+                I build the AI pipelines and distributed backends behind products that stay fast
+                under real traffic.
+            </h1>
 
-                    <HeroTerminal ref={textRef} />
-                </div>
+            <p className="mt-8 max-w-[40rem] text-lg text-soft leading-relaxed">
+                I&apos;m a {profile.role.toLowerCase()} focused on {profile.focus}. I&apos;ve shipped
+                real-time chat, payments, and healthcare platforms, and I own the queues, schemas, and
+                infrastructure that keep them running.
+            </p>
+            <p className="mt-4 max-w-[40rem] text-lg text-soft leading-relaxed">
+                Right now I&apos;m building RAG pipelines at{' '}
+                <span className="text-ink">{profile.company}</span>.
+            </p>
 
-                <div
-                    ref={cueRef}
-                    className="hero-scroll-cue absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-text-tertiary"
-                >
-                    <span className="font-mono text-xs tracking-wide">scroll</span>
-                    <span className="hero-scroll-cue__line" aria-hidden="true" />
-                </div>
-            </div>
+            <ul className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3 text-[15px] text-soft">
+                {email && (
+                    <li>
+                        <a href={email.url} className={`${iconLink} inline-flex items-center gap-2`}>
+                            <MailIcon />
+                            {email.label}
+                        </a>
+                    </li>
+                )}
+                <li>
+                    <GoToLink id="book" className={`${iconLink} inline-flex items-center gap-2`}>
+                        <CalendarIcon />
+                        Book a call
+                    </GoToLink>
+                </li>
+                {cv && (
+                    <li>
+                        <a href={cv.url} className={`${iconLink} inline-flex items-center gap-2`}>
+                            <DownloadIcon />
+                            CV
+                        </a>
+                    </li>
+                )}
+                <li aria-hidden="true" className="hidden sm:block h-4 w-px bg-line" />
+                {github && (
+                    <li>
+                        <a href={github.url} aria-label="GitHub" className={iconLink} target="_blank" rel="noopener noreferrer">
+                            <GitHubIcon />
+                        </a>
+                    </li>
+                )}
+                {linkedin && (
+                    <li>
+                        <a href={linkedin.url} aria-label="LinkedIn" className={iconLink} target="_blank" rel="noopener noreferrer">
+                            <LinkedInIcon />
+                        </a>
+                    </li>
+                )}
+            </ul>
         </section>
     );
 };

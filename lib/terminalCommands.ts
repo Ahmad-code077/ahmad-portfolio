@@ -13,10 +13,10 @@ export interface HistoryEntry {
 const COMMAND_LIST = ['help', 'whoami', 'stack', 'skills', 'experience', 'status', 'ls', 'cat', 'clear', 'date'];
 
 const FACTS: Record<string, string[]> = {
-    whoami: ['Muhammad Ahmad — backend + AI engineer'],
+    whoami: ['Muhammad Ahmad — senior software engineer, AI and distributed systems'],
     stack: ['Node.js · PostgreSQL · RabbitMQ · Next.js · RAG pipelines'],
     skills: ['frontend · backend · ai/systems · devops'],
-    experience: ['2+ years · 10+ shipped projects'],
+    experience: ['Algotix.ai · Creatic Pro · Code\'s Thinker · StemEye'],
     status: ['● available — building at Algotix.ai'],
 };
 
@@ -32,7 +32,7 @@ export const BOOT_HISTORY: HistoryEntry[] = [
 
 const FILES: Record<string, string[]> = {
     'about.md': [
-        "Muhammad Ahmad — full-stack engineer, 2+ years building production systems.",
+        "Muhammad Ahmad — senior software engineer building AI and distributed systems.",
         'Currently building AI pipelines and RAG systems at Algotix.ai.',
     ],
     'experience.log': FACTS.experience,

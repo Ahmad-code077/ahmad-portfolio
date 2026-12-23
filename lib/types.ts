@@ -49,11 +49,16 @@ export interface SkillCategory {
     skills: Skill[];
 }
 
-export interface SectionProps {
-    className?: string;
-    children?: React.ReactNode;
+export interface Profile {
+    name: string;
+    role: string;
+    focus: string;
+    company: string;
+    portrait?: string;
+    bookingUrl: string;
 }
 
+// Only used by the unused components/ui/Button.tsx and Card.tsx; remove with them.
 export interface ButtonProps
     extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     variant?: "primary" | "secondary" | "ghost";
