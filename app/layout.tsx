@@ -61,7 +61,11 @@ const personSchema = {
   jobTitle: "Senior Software Engineer",
   worksFor: { "@type": "Organization", name: "Algotix.ai" },
   knowsAbout: ["AI systems", "Distributed systems", "RAG pipelines", "Backend engineering"],
-  sameAs: ["https://github.com/Ahmad-code077"],
+  sameAs: [
+    "https://github.com/Ahmad-code077",
+    "https://www.linkedin.com/in/ahmad-mamoon077/",
+    "https://leetcode.com/u/Ahmad-code077/",
+  ],
 };
 
 export default function RootLayout({

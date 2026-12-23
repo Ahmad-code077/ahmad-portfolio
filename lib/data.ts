@@ -1,9 +1,9 @@
 /**
  * Portfolio Data - Ahmad Mamoon
- * Real experience, projects, and skills from resume
+ * Experience, projects and skills, taken from the resume
  */
 
-import { Project, Experience, Skill, ContactLink, SkillCategory, Profile } from "./types";
+import { Project, Experience, ContactLink, SkillGroup, Profile } from "./types";
 
 export const profile: Profile = {
     name: "Ahmad Mamoon",
@@ -15,459 +15,105 @@ export const profile: Profile = {
     bookingUrl: "https://cal.com/muhammad-ahmad-xe45po/intro-call",
 };
 
-export const skills: Skill[] = [
-    // Frontend
+export const skillGroups: SkillGroup[] = [
     {
-        id: "html",
-        name: "HTML",
-        category: "Frontend",
-        level: "Expert",
-        yearsOfExperience: 2,
+        label: "Languages",
+        items: ["TypeScript", "JavaScript", "Python", "Go", "C++", "SQL", "Bash"],
     },
     {
-        id: "css",
-        name: "CSS",
-        category: "Frontend",
-        level: "Expert",
-        yearsOfExperience: 2,
+        label: "Backend",
+        items: [
+            "Node.js", "NestJS", "Express.js", "FastAPI", "Echo", "REST", "GraphQL", "Microservices",
+            "Event-driven architecture", "Background workers", "WebSockets", "OAuth 2.0", "OpenID Connect",
+            "JWT", "SQLAlchemy", "Pydantic", "pytest",
+        ],
     },
     {
-        id: "tailwindcss",
-        name: "Tailwind CSS",
-        category: "Frontend",
-        level: "Expert",
-        yearsOfExperience: 2,
+        label: "AI and automation",
+        items: [
+            "AI agents", "Tool calling", "RAG pipelines", "Vector search", "LangChain", "LangGraph", "LangSmith",
+            "OpenAI APIs", "MCP", "Prompt engineering", "Local LLMs", "n8n", "Zapier", "Make.com",
+        ],
     },
     {
-        id: "javascript",
-        name: "JavaScript",
-        category: "Frontend",
-        level: "Expert",
-        yearsOfExperience: 2,
+        label: "Data and messaging",
+        items: [
+            "PostgreSQL", "MongoDB", "Redis", "Snowflake", "Redshift", "Oracle", "Elasticsearch", "Prisma",
+            "ETL/ELT pipelines", "Parquet", "Data modeling", "RabbitMQ", "AWS SQS", "Pub/Sub", "Temporal Cloud",
+        ],
     },
     {
-        id: "typescript",
-        name: "TypeScript",
-        category: "Frontend",
-        level: "Expert",
-        yearsOfExperience: 1,
+        label: "Cloud and DevOps",
+        items: [
+            "AWS (EC2, S3, EKS, ECS, ECR, IAM, RDS)", "Kubernetes", "Helm", "Terraform", "Docker",
+            "GitHub Actions", "GitLab CI/CD", "Argo CD", "Linux", "Hetzner Cloud", "Vercel", "Grafana", "Prometheus",
+        ],
     },
     {
-        id: "react",
-        name: "React.js",
-        category: "Frontend",
-        level: "Expert",
-        yearsOfExperience: 2,
-    },
-    {
-        id: "redux",
-        name: "Redux Toolkit",
-        category: "Frontend",
-        level: "Advanced",
-        yearsOfExperience: 2,
-    },
-    {
-        id: "rtk-query",
-        name: "RTK Query",
-        category: "Frontend",
-        level: "Advanced",
-        yearsOfExperience: 2,
-    },
-    {
-        id: "axios",
-        name: "Axios",
-        category: "Frontend",
-        level: "Advanced",
-        yearsOfExperience: 2,
-    },
-    {
-        id: "nextjs",
-        name: "Next.js 15",
-        category: "Frontend",
-        level: "Expert",
-        yearsOfExperience: 2,
-    },
-    {
-        id: "zod",
-        name: "Zod",
-        category: "Frontend",
-        level: "Advanced",
-        yearsOfExperience: 1,
-    },
-    {
-        id: "shadcn",
-        name: "Shadcn UI",
-        category: "Frontend",
-        level: "Advanced",
-        yearsOfExperience: 1,
-    },
-    {
-        id: "react-hook-form",
-        name: "React Hook Form",
-        category: "Frontend",
-        level: "Advanced",
-        yearsOfExperience: 1,
-    },
-    {
-        id: "mobile-first",
-        name: "Mobile-First Design",
-        category: "Frontend",
-        level: "Expert",
-        yearsOfExperience: 2,
-    },
-
-    // Backend
-    {
-        id: "nodejs",
-        name: "Node.js",
-        category: "Backend",
-        level: "Expert",
-        yearsOfExperience: 2,
-    },
-    {
-        id: "expressjs",
-        name: "Express.js",
-        category: "Backend",
-        level: "Expert",
-        yearsOfExperience: 2,
-    },
-    {
-        id: "rest-api",
-        name: "REST API Design",
-        category: "Backend",
-        level: "Expert",
-        yearsOfExperience: 2,
-    },
-    {
-        id: "microservices",
-        name: "Microservices",
-        category: "Backend",
-        level: "Advanced",
-        yearsOfExperience: 1,
-    },
-    {
-        id: "oauth",
-        name: "OAuth 2.0",
-        category: "Backend",
-        level: "Advanced",
-        yearsOfExperience: 1,
-    },
-    {
-        id: "openid",
-        name: "OpenID Connect",
-        category: "Backend",
-        level: "Advanced",
-        yearsOfExperience: 1,
-    },
-    {
-        id: "jwt",
-        name: "JWT",
-        category: "Backend",
-        level: "Advanced",
-        yearsOfExperience: 2,
-    },
-    {
-        id: "nextauth",
-        name: "NextAuth.js",
-        category: "Backend",
-        level: "Advanced",
-        yearsOfExperience: 1,
-    },
-    {
-        id: "websocket",
-        name: "WebSocket/Socket.io",
-        category: "Backend",
-        level: "Advanced",
-        yearsOfExperience: 1,
-    },
-    {
-        id: "pusher",
-        name: "Pusher",
-        category: "Backend",
-        level: "Advanced",
-        yearsOfExperience: 1,
-    },
-    {
-        id: "stripe",
-        name: "Stripe Payments",
-        category: "Backend",
-        level: "Advanced",
-        yearsOfExperience: 1,
-    },
-    {
-        id: "mongodb",
-        name: "MongoDB",
-        category: "Backend",
-        level: "Advanced",
-        yearsOfExperience: 1,
-    },
-    {
-        id: "postgresql",
-        name: "PostgreSQL",
-        category: "Backend",
-        level: "Expert",
-        yearsOfExperience: 2,
-    },
-    {
-        id: "supabase",
-        name: "Supabase",
-        category: "Backend",
-        level: "Advanced",
-        yearsOfExperience: 1,
-    },
-    {
-        id: "prisma",
-        name: "Prisma",
-        category: "Backend",
-        level: "Advanced",
-        yearsOfExperience: 2,
-    },
-    {
-        id: "mongoose",
-        name: "Mongoose",
-        category: "Backend",
-        level: "Advanced",
-        yearsOfExperience: 1,
-    },
-    {
-        id: "fastapi",
-        name: "FastAPI",
-        category: "Backend",
-        level: "Advanced",
-        yearsOfExperience: 1,
-    },
-    {
-        id: "python",
-        name: "Python",
-        category: "Backend",
-        level: "Advanced",
-        yearsOfExperience: 1,
-    },
-    {
-        id: "redis",
-        name: "Redis",
-        category: "Backend",
-        level: "Advanced",
-        yearsOfExperience: 1,
-    },
-    {
-        id: "rabbitmq",
-        name: "RabbitMQ",
-        category: "Backend",
-        level: "Advanced",
-        yearsOfExperience: 1,
-    },
-    {
-        id: "sqs",
-        name: "SQS",
-        category: "Backend",
-        level: "Intermediate",
-        yearsOfExperience: 1,
-    },
-    {
-        id: "pubsub",
-        name: "Pub/Sub",
-        category: "Backend",
-        level: "Advanced",
-        yearsOfExperience: 1,
-    },
-
-    // AI/Systems
-    {
-        id: "n8n",
-        name: "n8n",
-        category: "AI/Systems",
-        level: "Advanced",
-        yearsOfExperience: 1,
-    },
-    {
-        id: "zapier",
-        name: "Zapier",
-        category: "AI/Systems",
-        level: "Advanced",
-        yearsOfExperience: 1,
-    },
-    {
-        id: "make",
-        name: "Make.com",
-        category: "AI/Systems",
-        level: "Advanced",
-        yearsOfExperience: 1,
-    },
-    {
-        id: "ai-sdk",
-        name: "AI SDKs",
-        category: "AI/Systems",
-        level: "Advanced",
-        yearsOfExperience: 1,
-    },
-    {
-        id: "llm",
-        name: "Local LLMs",
-        category: "AI/Systems",
-        level: "Advanced",
-        yearsOfExperience: 1,
-    },
-    {
-        id: "rag",
-        name: "RAG Pipelines",
-        category: "AI/Systems",
-        level: "Advanced",
-        yearsOfExperience: 1,
-    },
-    {
-        id: "vector-search",
-        name: "Vector Search",
-        category: "AI/Systems",
-        level: "Advanced",
-        yearsOfExperience: 1,
-    },
-
-    // DevOps
-    {
-        id: "git",
-        name: "Git",
-        category: "DevOps",
-        level: "Expert",
-        yearsOfExperience: 2,
-    },
-    {
-        id: "github",
-        name: "GitHub",
-        category: "DevOps",
-        level: "Expert",
-        yearsOfExperience: 2,
-    },
-    {
-        id: "docker",
-        name: "Docker",
-        category: "DevOps",
-        level: "Advanced",
-        yearsOfExperience: 1,
-    },
-    {
-        id: "vercel",
-        name: "Vercel",
-        category: "DevOps",
-        level: "Advanced",
-        yearsOfExperience: 1,
-    },
-    {
-        id: "postman",
-        name: "Postman",
-        category: "DevOps",
-        level: "Advanced",
-        yearsOfExperience: 2,
-    },
-    {
-        id: "vscode",
-        name: "VS Code",
-        category: "DevOps",
-        level: "Expert",
-        yearsOfExperience: 2,
-    },
-    {
-        id: "vps",
-        name: "VPS Deployment",
-        category: "DevOps",
-        level: "Advanced",
-        yearsOfExperience: 1,
-    },
-    {
-        id: "aws-ec2",
-        name: "AWS EC2",
-        category: "DevOps",
-        level: "Advanced",
-        yearsOfExperience: 1,
-    },
-    {
-        id: "aws-s3",
-        name: "AWS S3",
-        category: "DevOps",
-        level: "Advanced",
-        yearsOfExperience: 1,
-    },
-    {
-        id: "hetzner",
-        name: "Hetzner Cloud",
-        category: "DevOps",
-        level: "Advanced",
-        yearsOfExperience: 1,
-    },
-    {
-        id: "cron",
-        name: "Cron Jobs",
-        category: "DevOps",
-        level: "Advanced",
-        yearsOfExperience: 1,
+        label: "Frontend",
+        items: [
+            "React", "Next.js", "Tailwind CSS", "Redux Toolkit", "RTK Query", "Shadcn UI", "React Hook Form", "Zod",
+        ],
     },
 ];
 
 export const projects: Project[] = [
     {
-        id: "xissed",
-        title: "Xissed — Social Platform",
-        description: "Subscription-based social platform with real-time chat, notifications, and contests",
+        id: "aidar",
+        title: "AIDaR — AI Data Readiness Platform",
+        description:
+            "Connects read-only to a database and scores how ready it is for AI assistants, so teams see where an assistant will fail before they build one.",
         problem:
-            "Social platforms face challenges with real-time engagement, user retention, and monetization through subscriptions",
+            "Teams plug AI assistants into enterprise databases without knowing whether the data is clean, well described or structured enough for the assistant to answer correctly.",
         solution:
-            "Built full-featured platform using Next.js 15 with TypeScript, Tailwind CSS, and Shadcn UI. Integrated Pusher for real-time chat and notifications, Stripe for subscription management, and NextAuth.js for secure authentication. Used Prisma with PostgreSQL for optimized schema design.",
-        impact: "Live platform with active user engagement, functional subscription model, and real-time features improving user retention.",
+            "A platform that scores five readiness areas (quality, semantics, structure, access, generalisability) with 43 automated checks. It runs on Kubernetes with a durable job queue on Temporal Cloud, and copies source databases to AWS as KMS-encrypted Parquet on S3 and RDS.",
+        impact:
+            "Assessed a 36-table database in 27 minutes, and copied a 650 GiB, 26-table database to AWS, validated by 6 of 6 gates.",
         technologies: [
-            "Next.js 15",
-            "TypeScript",
-            "Tailwind CSS",
-            "Prisma",
-            "PostgreSQL",
-            "Pusher",
-            "Stripe",
-            "NextAuth.js",
+            "Python", "FastAPI", "SQLAlchemy", "PostgreSQL", "Snowflake", "Oracle", "Redshift", "Redis",
+            "Temporal Cloud", "Terraform", "Helm", "Kubernetes", "AWS",
         ],
-        link: "#",
+        featured: true,
+    },
+    {
+        id: "dealer-360i",
+        title: "Dealer-360i — Dealership ERP Platform",
+        description:
+            "Multi-tenant ERP for automotive dealerships: 16+ NestJS microservices behind an Apollo GraphQL gateway.",
+        problem:
+            "Dealerships run inventory, auctions, payments and invoicing across separate tools, and live bidding needs updates in real time for every tenant.",
+        solution:
+            "16+ NestJS microservices behind an Apollo GraphQL gateway, with RabbitMQ messaging and real-time bidding on Redis pub/sub. I built the GraphQL API and the payment service: Authorize.Net card and e-check payments, webhooks and PDF invoices.",
+        impact: "One platform for the whole dealership workflow, with payments and invoicing handled end to end.",
+        technologies: ["NestJS", "GraphQL", "Next.js", "PostgreSQL", "Redis", "RabbitMQ", "Docker", "Kubernetes"],
         featured: true,
     },
     {
         id: "surgerytrust",
         title: "SurgeryTrust — Healthcare Platform",
-        description: "Platform connecting patients with verified surgeons for secure bookings and real-time consultations",
+        description:
+            "Connects patients with verified surgeons, with secure bookings, payments and real-time consultations.",
         problem:
-            "Patients lack a trusted way to find qualified surgeons, book appointments, and pay securely online. Real-time communication with doctors is limited.",
+            "Patients lack a trusted way to find qualified surgeons, book appointments and pay securely online, and real-time contact with doctors is limited.",
         solution:
-            "Developed healthcare platform with Next.js 15, secure authentication via NextAuth.js, Stripe payment integration for bookings. Implemented Pusher for real-time consultations. Used MongoDB with Prisma ORM for flexible patient/surgeon data modeling. Built responsive UI with Shadcn components.",
-        impact: "Live platform enabling patient-surgeon connections with secure payments, reducing barriers to healthcare access.",
+            "A Next.js 15 platform with NextAuth.js authentication, Stripe payments for bookings, Pusher for real-time consultations, and Prisma on MongoDB for patient and surgeon data.",
+        impact: "Live in production at surgerytrust.com.",
         technologies: [
-            "Next.js 15",
-            "TypeScript",
-            "Tailwind CSS",
-            "Shadcn UI",
-            "Prisma",
-            "MongoDB",
-            "Pusher",
-            "Stripe",
-            "NextAuth.js",
+            "Next.js 15", "TypeScript", "Tailwind CSS", "Shadcn UI", "Prisma", "MongoDB", "Pusher", "Stripe", "NextAuth.js",
         ],
-        link: "#",
+        link: "https://www.surgerytrust.com/",
         featured: true,
     },
     {
-        id: "dating-app",
-        title: "Dating Web Application",
-        description: "Full-featured dating platform with profiles, likes, follows, and real-time messaging",
+        id: "xissed",
+        title: "Xissed — Social Platform",
+        description: "Subscription-based social platform with real-time chat, notifications and contests.",
         problem:
-            "Dating platforms need sophisticated matching, real-time notifications, and engaging user interactions to improve retention and user activity.",
+            "Social platforms need real-time engagement to keep users coming back, and a subscription model to pay for it.",
         solution:
-            "Built comprehensive dating app with Next.js 15, real-time features via Pusher for instant notifications and messaging. Implemented authentication with NextAuth.js, payment processing with Stripe for premium features. Used Prisma + PostgreSQL for robust user and relationship data management.",
-        impact: "Live dating platform with improved user interaction metrics and retention through real-time features.",
-        technologies: [
-            "Next.js 15",
-            "TypeScript",
-            "Tailwind CSS",
-            "Shadcn UI",
-            "Pusher",
-            "Prisma",
-            "NextAuth.js",
-        ],
-        link: "#",
+            "A Next.js 15 platform with Pusher for real-time chat and notifications, Stripe subscriptions, NextAuth.js authentication and role-based access, on PostgreSQL with Prisma.",
+        impact: "Shipped to production with real-time chat, notifications and paid subscriptions.",
+        technologies: ["Next.js 15", "TypeScript", "Tailwind CSS", "Prisma", "PostgreSQL", "Pusher", "Stripe", "NextAuth.js"],
         featured: false,
     },
 ];
@@ -476,58 +122,37 @@ export const experience: Experience[] = [
     {
         id: "algotix",
         company: "Algotix.ai",
-        title: "Backend & AI Engineer",
-        period: {
-            start: "2026",
-            end: "Present",
-        },
+        title: "Senior Software Engineer",
+        period: { start: "Jan 2026", end: "Present" },
         description:
-            "Building AI pipelines, RAG systems, and intelligent infrastructure for LLM applications. Architecting scalable backend systems with modern distributed patterns.",
+            "Core engineer on AIDaR, an AI data-readiness platform for an enterprise healthcare client. I build the pipelines, the job queue and the infrastructure it runs on.",
         impact: [
-            "Built AI pipelines and RAG systems for LLM applications with production-grade reliability",
-            "Architected microservices using RabbitMQ/SQS with Redis caching layer",
-            "Deployed production workflows on Hetzner Cloud and AWS EC2/S3 with comprehensive cron automation and logging",
+            "Assessed a 36-table database in 27 minutes with the platform's readiness checks.",
+            "Built a pipeline copying a 650 GiB, 26-table database to AWS (KMS-encrypted Parquet on S3, RDS), validated by 6 of 6 gates.",
+            "Added structural-readiness checks (attribute grain, list columns) to a 43-check scoring framework, with tests.",
+            "Showed in a controlled experiment that skills cut AI agent cost by 4–33% and response time by 17–51% on 6 of 7 questions.",
+            "Built the durable job queue on Redis, later moved to Temporal Cloud, and kept user sessions in Redis.",
+            "Deployed on Kubernetes with Helm, Terraform (S3, ECR, RDS, Redis TLS, IRSA) and CI/CD to a dev cluster.",
+            "Built outbound automation processing more than 100K records a day in production.",
         ],
         technologies: [
-            "Node.js",
-            "PostgreSQL",
-            "FastAPI",
-            "Python",
-            "RabbitMQ",
-            "SQS",
-            "Redis",
-            "AWS EC2",
-            "AWS S3",
-            "Hetzner Cloud",
+            "Python", "FastAPI", "PostgreSQL", "Redis", "Temporal Cloud", "Kubernetes", "Helm", "Terraform", "AWS",
+            "LangChain", "LangGraph",
         ],
     },
     {
         id: "creatic-pro",
         company: "Creatic Pro",
-        title: "Full Stack Developer",
-        period: {
-            start: "Jan 2025",
-            end: "Jan 2026",
-        },
+        title: "Full Stack Engineer",
+        period: { start: "Jan 2025", end: "Jan 2026" },
         description:
-            "Developed production social platform with real-time messaging, family notifications, and role-based access control. Built scalable REST APIs and integrated payment processing.",
+            "Built a production social platform with real-time chat, notifications and role-based authentication.",
         impact: [
-            "Built production social platform with real-time chat, notifications, and family-based role system",
-            "Developed REST APIs with JWT authentication, Stripe subscription integration",
-            "Designed optimized PostgreSQL schemas using Prisma with proper indexing and transactions",
-            "Implemented role-based access control (RBAC) for multi-tier user permissions",
+            "Developed REST APIs and integrated Stripe subscriptions, Cloudinary media and Pusher real-time events.",
+            "Designed an optimized PostgreSQL schema with Prisma.",
+            "Implemented role-based access control for multi-tier user permissions.",
         ],
-        technologies: [
-            "Next.js 15",
-            "TypeScript",
-            "Tailwind CSS",
-            "Express.js",
-            "PostgreSQL",
-            "Prisma",
-            "Stripe",
-            "NextAuth.js",
-            "Pusher",
-        ],
+        technologies: ["Next.js 15", "TypeScript", "Express.js", "PostgreSQL", "Prisma", "Stripe", "Cloudinary", "Pusher"],
     },
     {
         id: "codes-thinker",
@@ -560,42 +185,15 @@ export const experience: Experience[] = [
         id: "stemeye",
         company: "StemEye",
         title: "Frontend Developer",
-        period: {
-            start: "Jun 2024",
-            end: "Aug 2024",
-        },
-        description:
-            "Converted Figma designs into responsive React components. Resolved layout, responsiveness, and API integration issues.",
+        period: { start: "Jan 2024", end: "Aug 2024" },
+        description: "Converted Figma designs into responsive React components.",
         impact: [
-            "Converted Figma designs into pixel-perfect responsive React components",
-            "Built mobile-first layouts with Tailwind CSS ensuring consistency across all screen sizes",
-            "Integrated APIs and resolved complex layout and responsive design challenges",
+            "Built mobile-first layouts with Tailwind CSS across screen sizes.",
+            "Helped resolve layout and API integration issues.",
         ],
-        technologies: [
-            "React.js",
-            "JavaScript",
-            "Tailwind CSS",
-            "Figma",
-            "Mobile-First Design",
-        ],
+        technologies: ["React", "JavaScript", "Tailwind CSS", "Figma"],
     },
 ];
-
-export const categoryLabels: Record<SkillCategory["category"], string> = {
-    "AI/Systems": "AI and automation",
-    Backend: "Backend and data",
-    Frontend: "Frontend",
-    DevOps: "Infrastructure",
-};
-
-export const skillsByCategory = (): SkillCategory[] => {
-    const categories = ["AI/Systems" as const, "Backend" as const, "Frontend" as const, "DevOps" as const];
-
-    return categories.map((category) => ({
-        category,
-        skills: skills.filter((skill) => skill.category === category),
-    }));
-};
 
 export const contactLinks: ContactLink[] = [
     {
@@ -607,5 +205,10 @@ export const contactLinks: ContactLink[] = [
         platform: "GitHub",
         label: "github.com/Ahmad-code077",
         url: "https://github.com/Ahmad-code077",
+    },
+    {
+        platform: "LinkedIn",
+        label: "linkedin.com/in/ahmad-mamoon077",
+        url: "https://www.linkedin.com/in/ahmad-mamoon077/",
     },
 ];

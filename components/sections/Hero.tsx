@@ -23,7 +23,7 @@ export const Hero: React.FC = () => {
                 infrastructure that keep them running.
             </p>
             <p className="mt-4 max-w-[40rem] text-lg text-soft leading-relaxed">
-                Right now I&apos;m building RAG pipelines at{' '}
+                Right now I&apos;m building an AI data-readiness platform at{' '}
                 <span className="text-ink">{profile.company}</span>.
             </p>
 

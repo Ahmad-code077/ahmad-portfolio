@@ -3,12 +3,9 @@
  * Strict TypeScript types for all data structures
  */
 
-export interface Skill {
-    id: string;
-    name: string;
-    category: "Frontend" | "Backend" | "AI/Systems" | "DevOps";
-    level: "Expert" | "Advanced" | "Intermediate";
-    yearsOfExperience: number;
+export interface SkillGroup {
+    label: string;
+    items: string[];
 }
 
 export interface Project {
@@ -42,11 +39,6 @@ export interface ContactLink {
     label: string;
     url: string;
     icon?: string;
-}
-
-export interface SkillCategory {
-    category: "Frontend" | "Backend" | "AI/Systems" | "DevOps";
-    skills: Skill[];
 }
 
 export interface Profile {
