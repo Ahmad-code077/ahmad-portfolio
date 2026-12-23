@@ -18,7 +18,7 @@ export const Hero: React.FC = () => {
             </h1>
 
             <p className="mt-8 max-w-[40rem] text-lg text-soft leading-relaxed">
-                I&apos;m a {profile.role.toLowerCase()} focused on {profile.focus}. I&apos;ve shipped
+                I&apos;m {profile.name}, a {profile.role.toLowerCase()} focused on {profile.focus}. I&apos;ve shipped
                 real-time chat, payments, and healthcare platforms, and I own the queues, schemas, and
                 infrastructure that keep them running.
             </p>

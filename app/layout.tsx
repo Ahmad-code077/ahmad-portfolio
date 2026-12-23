@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, IBM_Plex_Mono } from "next/font/google";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const inter = Inter({
@@ -13,14 +14,19 @@ const plexMono = IBM_Plex_Mono({
   weight: ["400", "500"],
 });
 
-const TITLE = "Muhammad Ahmad | Senior Software Engineer";
+const NAME = "Ahmad Mamoon";
+const TITLE = `${NAME} | Senior Software Engineer`;
 const DESCRIPTION =
-  "Senior software engineer building AI systems and distributed backends: RAG pipelines, message queues, and real-time platforms that stay fast under load.";
+  "Ahmad Mamoon is a senior software engineer building AI systems and distributed backends: RAG pipelines, message queues, and real-time platforms that stay fast under load.";
 
 export const metadata: Metadata = {
-  title: TITLE,
+  metadataBase: new URL(SITE_URL),
+  title: { default: TITLE, template: `%s | ${NAME}` },
   description: DESCRIPTION,
+  applicationName: NAME,
   keywords: [
+    "Ahmad Mamoon",
+    "Ahmad Mamoon software engineer",
     "Senior Software Engineer",
     "AI Systems",
     "Distributed Systems",
@@ -30,15 +36,32 @@ export const metadata: Metadata = {
     "Next.js",
     "TypeScript",
   ],
-  authors: [{ name: "Muhammad Ahmad" }],
+  authors: [{ name: NAME, url: SITE_URL }],
+  creator: NAME,
+  alternates: { canonical: "/" },
+  robots: { index: true, follow: true },
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://yoursite.com",
+    url: "/",
     title: TITLE,
     description: DESCRIPTION,
-    siteName: "Muhammad Ahmad",
+    siteName: NAME,
   },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+};
+
+const personSchema = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: NAME,
+  alternateName: ["Muhammad Ahmad"],
+  url: SITE_URL,
+  image: `${SITE_URL}/portrait.jpg`,
+  jobTitle: "Senior Software Engineer",
+  worksFor: { "@type": "Organization", name: "Algotix.ai" },
+  knowsAbout: ["AI systems", "Distributed systems", "RAG pipelines", "Backend engineering"],
+  sameAs: ["https://github.com/Ahmad-code077"],
 };
 
 export default function RootLayout({
@@ -51,7 +74,13 @@ export default function RootLayout({
       lang="en"
       className={`${inter.variable} ${plexMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {children}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
+        />
+      </body>
     </html>
   );
 }

@@ -57,17 +57,3 @@ export interface Profile {
     portrait?: string;
     bookingUrl: string;
 }
-
-// Only used by the unused components/ui/Button.tsx and Card.tsx; remove with them.
-export interface ButtonProps
-    extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-    variant?: "primary" | "secondary" | "ghost";
-    size?: "sm" | "md" | "lg";
-    children: React.ReactNode;
-}
-
-export interface CardProps {
-    className?: string;
-    children?: React.ReactNode;
-    hover?: boolean;
-}

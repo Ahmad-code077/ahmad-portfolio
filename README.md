@@ -1,4 +1,4 @@
-# Muhammad Ahmad – Developer Portfolio
+# Ahmad Mamoon – Developer Portfolio
 
 Modern, production-grade personal portfolio built with **Next.js (App Router)**, **TypeScript**, and **Tailwind CSS**.
 
