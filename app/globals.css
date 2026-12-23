@@ -6,11 +6,6 @@
   --color-soft: #737373;
   --color-line: #e5e5e5;
 
-  --color-term-bg: #0b0b0c;
-  --color-term-fg: #e6e6e6;
-  --color-term-dim: #8a8a8a;
-  --color-term-accent: #ff8a3d;
-
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 }
@@ -32,43 +27,4 @@ body {
   outline: 2px solid var(--color-ink);
   outline-offset: 3px;
   border-radius: 2px;
-}
-
-#terminal :focus-visible {
-  outline-color: var(--color-term-accent);
-}
-
-/* Terminal cursor */
-.hero-term-cursor {
-  width: 0.55em;
-  height: 1.1em;
-  background: currentColor;
-  display: inline-block;
-  animation: hero-term-blink 1s step-end infinite;
-}
-
-@keyframes hero-term-blink {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-term-cursor {
-    animation: none;
-  }
-}
-
-/* Terminal output area scrolls, but without showing scrollbar chrome */
-.hero-term-scroll {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-.hero-term-scroll::-webkit-scrollbar {
-  display: none;
 }

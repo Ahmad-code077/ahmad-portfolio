@@ -1,12 +1,12 @@
 /**
- * Portfolio Data - Muhammad Ahmad
+ * Portfolio Data - Ahmad Mamoon
  * Real experience, projects, and skills from resume
  */
 
 import { Project, Experience, Skill, ContactLink, SkillCategory, Profile } from "./types";
 
 export const profile: Profile = {
-    name: "Muhammad Ahmad",
+    name: "Ahmad Mamoon",
     role: "Senior Software Engineer",
     focus: "AI systems and distributed systems",
     company: "Algotix.ai",
@@ -605,17 +605,7 @@ export const contactLinks: ContactLink[] = [
     },
     {
         platform: "GitHub",
-        label: "github.com",
-        url: "https://github.com",
-    },
-    {
-        platform: "LinkedIn",
-        label: "linkedin.com",
-        url: "https://linkedin.com",
-    },
-    {
-        platform: "Resume",
-        label: "Download Resume",
-        url: "/resume.pdf",
+        label: "github.com/Ahmad-code077",
+        url: "https://github.com/Ahmad-code077",
     },
 ];
