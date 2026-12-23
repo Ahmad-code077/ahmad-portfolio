@@ -8,7 +8,7 @@ const NAMESPACE = 'intro-call-inline';
 const CAL_LINK = profile.bookingUrl.replace(/^https?:\/\/cal\.com\//, '');
 const BRAND = { 'cal-brand': '#111111' };
 
-/** Calendar with the time slots beside it. Loads only when the section nears the viewport. */
+/** Calendar with the time slots beside it. Starts loading once the page is idle so it is ready by the time it is scrolled to. */
 export const InlineBooking: React.FC = () => {
     const holderRef = useRef<HTMLDivElement>(null);
     const [show, setShow] = useState(false);
@@ -16,17 +16,33 @@ export const InlineBooking: React.FC = () => {
     useEffect(() => {
         const holder = holderRef.current;
         if (!holder) return;
-        const observer = new IntersectionObserver(
-            ([entry]) => {
-                if (entry.isIntersecting) {
-                    setShow(true);
-                    observer.disconnect();
-                }
-            },
-            { rootMargin: '600px' },
-        );
+        const reveal = () => {
+            setShow(true);
+            observer.disconnect();
+        };
+        const observer = new IntersectionObserver(([entry]) => entry.isIntersecting && reveal(), {
+            rootMargin: '600px',
+        });
         observer.observe(holder);
-        return () => observer.disconnect();
+
+        let cancel: () => void;
+        const start = () => {
+            if (typeof window.requestIdleCallback === 'function') {
+                const id = window.requestIdleCallback(reveal, { timeout: 3000 });
+                cancel = () => window.cancelIdleCallback(id);
+            } else {
+                const id = window.setTimeout(reveal, 1500);
+                cancel = () => window.clearTimeout(id);
+            }
+        };
+        if (document.readyState === 'complete') start();
+        else window.addEventListener('load', start, { once: true });
+
+        return () => {
+            observer.disconnect();
+            window.removeEventListener('load', start);
+            cancel?.();
+        };
     }, []);
 
     useEffect(() => {
