@@ -17,7 +17,7 @@ const plexMono = IBM_Plex_Mono({
 const NAME = "Ahmad Mamoon";
 const TITLE = `${NAME} | Senior Software Engineer`;
 const DESCRIPTION =
-  "Ahmad Mamoon is a senior software engineer building AI systems and distributed backends: RAG pipelines, message queues, and real-time platforms that stay fast under load.";
+  "Ahmad Mamoon is a senior software engineer (backend, data and AI) building production APIs, event-driven workers, data pipelines, RAG pipelines and AI agents, shipped end to end on AWS and Kubernetes.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -31,7 +31,10 @@ export const metadata: Metadata = {
     "AI Systems",
     "Distributed Systems",
     "RAG",
+    "AI Agents",
+    "Data Engineering",
     "Backend Engineer",
+    "Python",
     "Node.js",
     "Next.js",
     "TypeScript",
@@ -61,7 +64,24 @@ const personSchema = {
   email: "mailto:its.ahmad.se@gmail.com",
   jobTitle: "Senior Software Engineer",
   worksFor: { "@type": "Organization", name: "Algotix.ai" },
-  knowsAbout: ["AI systems", "Distributed systems", "RAG pipelines", "Backend engineering"],
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Lahore",
+    addressRegion: "Punjab",
+    addressCountry: "PK",
+  },
+  alumniOf: [
+    { "@type": "CollegeOrUniversity", name: "Virtual University of Pakistan" },
+  ],
+  knowsAbout: [
+    "Backend engineering",
+    "Distributed systems",
+    "Data pipelines",
+    "RAG pipelines",
+    "AI agents",
+    "AWS",
+    "Kubernetes",
+  ],
   sameAs: [
     "https://github.com/Ahmad-code077",
     "https://www.linkedin.com/in/ahmad-mamoon077/",

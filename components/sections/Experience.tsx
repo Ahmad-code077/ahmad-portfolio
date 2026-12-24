@@ -83,7 +83,9 @@ export const Experience: React.FC = () => {
                                     <li key={item}>{item}</li>
                                 ))}
                             </ul>
-                            <p className="font-mono text-xs text-soft">{job.technologies.join(', ')}</p>
+                            {job.technologies && (
+                                <p className="font-mono text-xs text-soft">{job.technologies.join(', ')}</p>
+                            )}
                         </Details>
                     </li>
                 ))}

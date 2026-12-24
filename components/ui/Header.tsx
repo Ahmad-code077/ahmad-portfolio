@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { goTo } from '@/lib/scroll';
 import { contactLinks, profile } from '@/lib/data';
 import { MailIcon } from '@/components/ui/Icons';
@@ -21,6 +23,7 @@ const initials = profile.name
 /** Fixed bar; a hairline and blur appear once the page starts scrolling under it. */
 export const Header: React.FC = () => {
     const [scrolled, setScrolled] = useState(false);
+    const onHome = usePathname() === '/';
     const email = contactLinks.find((link) => link.platform === 'Email');
 
     useEffect(() => {
@@ -30,7 +33,9 @@ export const Header: React.FC = () => {
         return () => window.removeEventListener('scroll', update);
     }, []);
 
+    // On the home page the links smooth-scroll; elsewhere they navigate to the section.
     const onNav = (e: React.MouseEvent, id: string) => {
+        if (!onHome) return;
         e.preventDefault();
         goTo(id);
     };
@@ -53,22 +58,23 @@ export const Header: React.FC = () => {
                             {initials}
                         </span>
                     )}
-                    <a
-                        href="#top"
+                    <Link
+                        href="/"
                         onClick={(e) => {
+                            if (!onHome) return;
                             e.preventDefault();
                             window.scrollTo({ top: 0, behavior: 'smooth' });
                         }}
                     >
                         {profile.name}
-                    </a>
+                    </Link>
                 </div>
 
                 <nav aria-label="Primary" className="hidden sm:flex items-center gap-6 text-[15px] text-soft">
                     {NAV_LINKS.map((link) => (
                         <a
                             key={link.id}
-                            href={`#${link.id}`}
+                            href={onHome ? `#${link.id}` : `/#${link.id}`}
                             onClick={(e) => onNav(e, link.id)}
                             className="hover:text-ink transition-colors"
                         >
