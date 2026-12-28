@@ -6,6 +6,8 @@ import { Footer } from '@/components/ui/Footer';
 import { ArrowUpRightIcon } from '@/components/ui/Icons';
 import { caseStudies, getCaseStudy } from '@/lib/data';
 import type { Flow } from '@/lib/types';
+import { JsonLd } from '@/components/JsonLd';
+import { PERSON_ID, SITE_URL } from '@/lib/site';
 
 export const dynamicParams = false;
 
@@ -58,6 +60,29 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     if (!study) notFound();
 
     const others = caseStudies.filter((other) => other.slug !== study.slug);
+    const url = `${SITE_URL}/projects/${study.slug}`;
+    const schema = {
+        '@context': 'https://schema.org',
+        '@graph': [
+            {
+                '@type': 'CreativeWork',
+                '@id': `${url}#project`,
+                name: study.title,
+                description: study.summary,
+                url,
+                author: { '@id': PERSON_ID },
+                keywords: study.technologies.join(', '),
+            },
+            {
+                '@type': 'BreadcrumbList',
+                itemListElement: [
+                    { '@type': 'ListItem', position: 1, name: 'Ahmad Mamoon', item: SITE_URL },
+                    { '@type': 'ListItem', position: 2, name: 'Projects', item: `${SITE_URL}/#projects` },
+                    { '@type': 'ListItem', position: 3, name: study.name, item: url },
+                ],
+            },
+        ],
+    };
 
     return (
         <>
@@ -179,6 +204,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                 </nav>
             </main>
             <Footer />
+            <JsonLd data={schema} />
         </>
     );
 }

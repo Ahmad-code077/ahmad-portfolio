@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, IBM_Plex_Mono } from "next/font/google";
-import { SITE_URL } from "@/lib/site";
+import { PERSON_ID, SITE_URL, WEBSITE_ID } from "@/lib/site";
+import { JsonLd } from "@/components/JsonLd";
 import "./globals.css";
 
 const inter = Inter({
@@ -54,9 +55,9 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
-const personSchema = {
-  "@context": "https://schema.org",
+const person = {
   "@type": "Person",
+  "@id": PERSON_ID,
   name: NAME,
   alternateName: ["Muhammad Ahmad"],
   url: SITE_URL,
@@ -89,6 +90,23 @@ const personSchema = {
   ],
 };
 
+// WebSite.name is what Google shows as the site name in results.
+const siteSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": WEBSITE_ID,
+      url: SITE_URL,
+      name: NAME,
+      alternateName: ["Muhammad Ahmad", "ahmadmamoon.dev"],
+      inLanguage: "en",
+      publisher: { "@id": PERSON_ID },
+    },
+    person,
+  ],
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -101,10 +119,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         {children}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
-        />
+        <JsonLd data={siteSchema} />
       </body>
     </html>
   );
