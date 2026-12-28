@@ -7,6 +7,7 @@ import { goTo } from '@/lib/scroll';
 import { contactLinks, profile } from '@/lib/data';
 import { MailIcon } from '@/components/ui/Icons';
 import { AvatarZoom } from '@/components/ui/AvatarZoom';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 
 const NAV_LINKS = [
     { id: 'experience', label: 'Experience' },
@@ -70,28 +71,31 @@ export const Header: React.FC = () => {
                     </Link>
                 </div>
 
-                <nav aria-label="Primary" className="hidden sm:flex items-center gap-6 text-[15px] text-soft">
-                    {NAV_LINKS.map((link) => (
-                        <a
-                            key={link.id}
-                            href={onHome ? `#${link.id}` : `/#${link.id}`}
-                            onClick={(e) => onNav(e, link.id)}
-                            className="hover:text-ink transition-colors"
-                        >
-                            {link.label}
-                        </a>
-                    ))}
-                </nav>
+                <div className="flex items-center gap-4 sm:gap-6">
+                    <nav aria-label="Primary" className="hidden sm:flex items-center gap-6 text-[15px] text-soft">
+                        {NAV_LINKS.map((link) => (
+                            <a
+                                key={link.id}
+                                href={onHome ? `#${link.id}` : `/#${link.id}`}
+                                onClick={(e) => onNav(e, link.id)}
+                                className="hover:text-ink transition-colors"
+                            >
+                                {link.label}
+                            </a>
+                        ))}
+                    </nav>
 
-                {email && (
-                    <a
-                        href={email.url}
-                        aria-label="Email me"
-                        className="sm:hidden text-soft hover:text-ink transition-colors"
-                    >
-                        <MailIcon />
-                    </a>
-                )}
+                    {email && (
+                        <a
+                            href={email.url}
+                            aria-label="Email me"
+                            className="sm:hidden text-soft hover:text-ink transition-colors"
+                        >
+                            <MailIcon />
+                        </a>
+                    )}
+                    <ThemeToggle />
+                </div>
             </div>
         </header>
     );

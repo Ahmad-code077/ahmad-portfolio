@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
 @theme {
   --color-paper: #ffffff;
   --color-ink: #111111;
@@ -8,6 +10,19 @@
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+:root {
+  color-scheme: light;
+}
+
+/* Unlayered, so it overrides the @theme tokens Tailwind emits on :root. */
+[data-theme='dark'] {
+  --color-paper: #0e0e0f;
+  --color-ink: #ececec;
+  --color-soft: #9b9b9b;
+  --color-line: #2a2a2a;
+  color-scheme: dark;
 }
 
 body {
@@ -27,4 +42,65 @@ body {
   outline: 2px solid var(--color-ink);
   outline-offset: 3px;
   border-radius: 2px;
+}
+
+/* Tailwind v4 resets buttons to the default cursor; in base so utilities like cursor-zoom-in still win. */
+@layer base {
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* Theme switch: the new theme grows out of the toggle as a circle with a soft, feathered edge, led by
+   a glowing ring. --vt-x/--vt-y/--vt-feather are set on <html> by the toggle; --vt-r is animated from JS. */
+@property --vt-r {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  -webkit-mask-image: radial-gradient(
+    circle at var(--vt-x) var(--vt-y),
+    #000 calc(var(--vt-r) - var(--vt-feather)),
+    rgb(0 0 0 / 0.55) calc(var(--vt-r) - var(--vt-feather) * 0.45),
+    transparent var(--vt-r)
+  );
+  mask-image: radial-gradient(
+    circle at var(--vt-x) var(--vt-y),
+    #000 calc(var(--vt-r) - var(--vt-feather)),
+    rgb(0 0 0 / 0.55) calc(var(--vt-r) - var(--vt-feather) * 0.45),
+    transparent var(--vt-r)
+  );
+}
+
+/* The ring at the wave front. It is its own transition group so it paints above the page snapshots;
+   only its live "new" image is shown, so animating --vt-r on the element moves the ring. */
+.theme-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  view-transition-name: theme-glow;
+  background: radial-gradient(
+    circle at var(--vt-x) var(--vt-y),
+    transparent calc(var(--vt-r) - var(--vt-feather) * 1.15),
+    var(--glow) calc(var(--vt-r) - var(--vt-feather) * 0.5),
+    var(--glow-core) calc(var(--vt-r) - var(--vt-feather) * 0.12),
+    transparent calc(var(--vt-r) + var(--vt-feather) * 0.15)
+  );
+}
+
+::view-transition-old(theme-glow) {
+  display: none;
+}
+
+::view-transition-new(theme-glow) {
+  animation: none;
 }

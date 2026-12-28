@@ -1,7 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, IBM_Plex_Mono } from "next/font/google";
 import { PERSON_ID, SITE_URL, WEBSITE_ID } from "@/lib/site";
 import { JsonLd } from "@/components/JsonLd";
+import { themeInitScript } from "@/lib/theme";
 import "./globals.css";
 
 const inter = Inter({
@@ -90,6 +91,13 @@ const person = {
   ],
 };
 
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e0e0f" },
+  ],
+};
+
 // WebSite.name is what Google shows as the site name in results.
 const siteSchema = {
   "@context": "https://schema.org",
@@ -116,7 +124,12 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${inter.variable} ${plexMono.variable} h-full antialiased`}
+      // The init script sets data-theme before React hydrates.
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body className="min-h-full flex flex-col">
         {children}
         <JsonLd data={siteSchema} />
