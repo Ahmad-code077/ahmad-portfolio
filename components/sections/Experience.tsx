@@ -1,8 +1,7 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { experience } from '@/lib/data';
-import { Details } from '@/components/ui/Details';
 
 /**
  * Vertical timeline whose line fills in as you scroll. The fill and the dots
@@ -77,19 +76,52 @@ export const Experience: React.FC = () => {
 
                         <p className="mt-4 text-[17px] leading-relaxed text-ink/90">{job.description}</p>
 
-                        <Details>
-                            <ul className="list-disc pl-5 space-y-2 marker:text-line">
-                                {job.impact.map((item) => (
-                                    <li key={item}>{item}</li>
-                                ))}
-                            </ul>
-                            {job.technologies && (
-                                <p className="font-mono text-xs text-soft">{job.technologies.join(', ')}</p>
-                            )}
-                        </Details>
+                        <JobDetails id={job.id} impact={job.impact} technologies={job.technologies} />
                     </li>
                 ))}
             </ol>
         </section>
+    );
+};
+
+const VISIBLE_POINTS = 2;
+
+/** Extra points stay in the HTML (hidden, not unmounted) so crawlers still read them. */
+const JobDetails: React.FC<{ id: string; impact: string[]; technologies?: string[] }> = ({
+    id,
+    impact,
+    technologies,
+}) => {
+    const [open, setOpen] = useState(false);
+    const collapsible = impact.length > VISIBLE_POINTS;
+    const extraId = `${id}-more`;
+    const hidden = collapsible && !open;
+
+    return (
+        <div className="mt-4 text-[15px] leading-relaxed text-ink/80">
+            <ul id={extraId} className="list-disc pl-5 space-y-2 marker:text-line">
+                {impact.map((item, index) => (
+                    <li key={item} hidden={hidden && index >= VISIBLE_POINTS}>
+                        {item}
+                    </li>
+                ))}
+            </ul>
+            {technologies && (
+                <p hidden={hidden} className="mt-3 font-mono text-xs text-soft">
+                    {technologies.join(', ')}
+                </p>
+            )}
+            {collapsible && (
+                <button
+                    type="button"
+                    aria-expanded={open}
+                    aria-controls={extraId}
+                    onClick={() => setOpen((value) => !value)}
+                    className="mt-3 text-sm text-soft hover:text-ink transition-colors"
+                >
+                    {open ? 'Show less' : `Show ${impact.length - VISIBLE_POINTS} more`}
+                </button>
+            )}
+        </div>
     );
 };

@@ -1,0 +1,76 @@
+export const metadata = {
+    title: "Learning Kubernetes on the job, from the team's own repo",
+    description:
+        "I had to take a platform from code to a Kubernetes cluster without knowing much Kubernetes. Here's how I learned it from the team's infra repo and internal docs instead of tutorials.",
+    date: '2026-12-29',
+    tags: ['Kubernetes', 'DevOps', 'Career'],
+    draft: true,
+};
+
+On a project for an enterprise healthcare client, the platform I was working on needed to go from "runs on my laptop" to "runs on the company's Kubernetes cluster". The job landed on me.
+
+The honest part: I didn't know much Kubernetes. I knew Docker. I knew what a container was. I'd heard of pods and Helm. That was about it.
+
+Here's how I got from there to a working deployment, and what I'd tell anyone in the same spot.
+
+## Start with the team's repo, not a tutorial
+
+My first instinct was to open a Kubernetes course. I'm glad I didn't spend long on that.
+
+The platform team already had an infra repo with other projects deployed through it. That repo was the real tutorial. It showed me how *this* company does it: how projects are laid out, how environments are split, what's done in Terraform and what's done in Helm, and how changes get reviewed.
+
+So I picked one existing project and read it end to end. Every time I hit something I didn't understand, I looked up that one thing, then went back to the repo. Learning a concept is much easier when you're looking at a real example of it working.
+
+Then I copied the shape for our project, and asked "why is this here?" about every piece before keeping it.
+
+## The docs that only exist inside
+
+A lot of what I needed wasn't on the internet at all. How you get access to the cluster, how secrets are handled, who approves what. That lives in internal docs, and those docs are only reachable from inside the company network.
+
+What helped:
+
+- **Read the runbooks first.** They're written by people who already hit the problems you're about to hit.
+- **Keep your own notes.** Every command that worked, every error and its fix, in one file. Internal docs go out of date, and your notes become the doc you actually use.
+- **Ask the person who wrote it.** A two-minute question beats an hour of guessing, and people are usually happy someone read their doc.
+
+## The pieces, in plain words
+
+Once I stopped trying to learn all of Kubernetes and focused on what our app needed, it got a lot smaller:
+
+- **Helm chart:** the templates for our app (the deployment, the service, the config), plus a values file per environment. Same chart, different values per environment.
+- **Terraform for the AWS side:** S3 buckets, an ECR repository for our images, the RDS database, Redis with TLS, and IRSA.
+- **IRSA:** this was the part I liked most. Instead of putting AWS keys in the app, the pod gets an AWS role through its service account. No keys to leak or rotate.
+- **Secrets from Vault:** nothing secret lives in the repo.
+- **Least-privilege database roles:** the app's database user can do what the app needs and nothing more.
+
+## How changes actually ship
+
+This is where GitLab came in. Infra changes went through GitLab merge requests, so every change was reviewed before it touched anything:
+
+1. Make the change in the infra repo.
+2. Run `terraform plan` and read it properly. The plan tells you exactly what will be created, changed or destroyed.
+3. Open a merge request with the plan, and get it reviewed by the platform team.
+4. Apply only after approval, and on dev first.
+
+On the app side, CI built and checked the code on every push. Between that and the infra pipeline, getting a new version onto the dev cluster stopped being a manual job. Along the way I also cleared more than 14 dependency vulnerabilities, because nobody wants to deploy a fresh image with known holes in it.
+
+## Tools I used
+
+- **kubectl:** looking at what's actually running. `kubectl get`, `describe` and `logs` answer most questions.
+- **Helm:** packaging and deploying the app.
+- **Terraform:** everything on the AWS side.
+- **GitLab:** merge requests for infra changes, and CI/CD pipelines.
+- **GitHub Actions:** CI for the application code.
+- **Vault:** secrets.
+- **AWS:** EKS, ECR, RDS, S3, IAM and IRSA.
+- **Docker:** building and running the images locally first.
+
+## If you're in the same spot
+
+- Learn from the repo you'll actually deploy to. Real examples beat generic tutorials.
+- Learn only what your app needs right now. You don't need all of Kubernetes to ship one service.
+- Read the plan before you apply anything.
+- Keep notes. Future you will thank you.
+- Ask early. Not knowing something on day one is normal. Staying stuck for a week because you didn't ask isn't.
+
+I still wouldn't call myself a Kubernetes expert. But I can read a chart, change it safely and ship through a reviewed pipeline, and I learned it by doing the real thing with the team instead of next to it.

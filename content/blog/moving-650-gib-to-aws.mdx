@@ -1,0 +1,82 @@
+export const metadata = {
+    title: 'Moving a 650 GiB database to AWS without losing a row',
+    description:
+        'How I copied a 490M+ row PostgreSQL database to Amazon RDS through encrypted Parquet on S3, and why I only called it done once every check passed.',
+    date: '2026-12-28',
+    tags: ['Data engineering', 'PostgreSQL', 'AWS'],
+    draft: true,
+};
+
+For a project with an enterprise healthcare client, I needed a full copy of a production PostgreSQL database inside AWS. The final copy was 650 GiB: 26 source tables and more than 490 million rows, including 460M+ result rows and 31M condition rows.
+
+Copying data sounds boring. It's also really easy to get slightly wrong without noticing. Here's how I did it, how I checked it, and one quiet problem I found on the way.
+
+## Three steps, with S3 in the middle
+
+The copy had three steps:
+
+1. Read each table from the source PostgreSQL database.
+2. Write it to S3 as Parquet files, encrypted with a KMS key.
+3. Load those files into Amazon RDS.
+
+You could stream straight from one database to the other. I didn't, because S3 in the middle helps a lot:
+
+- **You get a checkpoint.** Once a table is in S3, I can load it again as many times as I need without touching the source. The source was a production system, so the less I touched it, the better.
+- **Parquet is small and typed.** It stores data by column, compressed, with the types saved alongside. Big tables shrink a lot, and nothing gets guessed from text.
+- **Each step fails on its own.** If the load breaks halfway, I don't redo the export. I fix the load and run just that.
+
+## It's not done until it's checked
+
+The biggest rule I set: **the copy isn't finished until it passes every check.** A load that finishes without errors proves nothing. It can still drop rows, cut off values or break the links between tables.
+
+I used three kinds of checks:
+
+- **Row counts.** Every table has to match the source exactly. Cheap, and it catches missing or duplicated loads straight away.
+- **Joins.** Rows that link to each other in the source still have to link in the copy. Counts can match while the links are broken, like when a key changes type on the way.
+- **Real queries.** Questions people actually ask of this data have to give the same answers on both sides. This catches what the first two miss.
+
+A row-count check can be as simple as this (an example, not the real code):
+
+```sql
+-- Run on the source and on the copy. Every number must match.
+SELECT 'table_a' AS table_name, count(*) AS row_count FROM table_a
+UNION ALL
+SELECT 'table_b', count(*) FROM table_b;
+```
+
+Only when all three passed did I call it done.
+
+## The encryption gap nobody noticed
+
+While working on the S3 step, I found that encryption wasn't being enforced the way it should have been. Big files go to S3 as multipart uploads: the file is split into parts, each part is uploaded, and S3 joins them up. Our KMS key wasn't being enforced on every one of those multipart writes.
+
+Nothing failed. No error, no warning. That's what made it dangerous. With healthcare data, "probably encrypted" isn't good enough.
+
+The fix was to set KMS encryption explicitly on every multipart write instead of trusting defaults. With boto3 it looks roughly like this, and the settings carry over to the multipart upload:
+
+```python
+s3.upload_file(
+    local_path,
+    bucket,
+    key,
+    ExtraArgs={
+        "ServerSideEncryption": "aws:kms",
+        "SSEKMSKeyId": kms_key_id,
+    },
+)
+```
+
+What I took from it: don't trust encryption you haven't checked. Read the setting back from the saved file, and if you can, make the bucket reject writes that don't use the right key. Then a mistake fails loudly instead of quietly.
+
+## Checking the whole thing
+
+Once the copy was in RDS, I pointed our data readiness platform at it, the same way a customer would: a read-only login, a full check of the structure and the data, and a report at the end. Read-only on purpose. Checking data never needs to change it, so it shouldn't be able to.
+
+## If you're doing something similar
+
+- Put a checkpoint between the source and the target. S3 and Parquet worked well for this.
+- Decide what "done" means before you start, and make it "checked", not "finished".
+- Check more than row counts. Joins and real queries catch the bugs counts miss.
+- Check your security settings instead of assuming them.
+
+Planning a move like this and want a second opinion? [Book a call](/#book).

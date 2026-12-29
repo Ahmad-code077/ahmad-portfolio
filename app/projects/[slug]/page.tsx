@@ -5,9 +5,11 @@ import { Header } from '@/components/ui/Header';
 import { Footer } from '@/components/ui/Footer';
 import { ArrowUpRightIcon } from '@/components/ui/Icons';
 import { caseStudies, getCaseStudy } from '@/lib/data';
-import type { Flow } from '@/lib/types';
+import { ProjectScreenshot } from '@/components/ui/ProjectScreenshot';
+import { ArchitectureDiagram } from '@/components/ui/ArchitectureDiagram';
 import { JsonLd } from '@/components/JsonLd';
 import { PERSON_ID, SITE_URL } from '@/lib/site';
+import { getPosts } from '@/lib/posts';
 
 export const dynamicParams = false;
 
@@ -35,31 +37,12 @@ const SectionTitle: React.FC<{ children: React.ReactNode }> = ({ children }) => 
     <h2 className="text-[15px] text-soft">{children}</h2>
 );
 
-/** Vertical flow, drawn like the experience timeline so the two read as one system. */
-const FlowDiagram: React.FC<{ flow: Flow }> = ({ flow }) => (
-    <figure>
-        {flow.title && <figcaption className="mb-4 text-[17px]">{flow.title}</figcaption>}
-        <ol className="relative">
-            <span aria-hidden="true" className="absolute left-[5px] top-3 bottom-3 w-px bg-line" />
-            {flow.steps.map((step) => (
-                <li key={step} className="relative pl-8 py-1.5 font-mono text-[13px] leading-relaxed text-ink/85">
-                    <span
-                        aria-hidden="true"
-                        className="absolute left-0 top-[13px] size-[11px] rounded-full border border-ink bg-paper"
-                    />
-                    {step}
-                </li>
-            ))}
-        </ol>
-        {flow.caption && <p className="mt-3 text-sm text-soft">{flow.caption}</p>}
-    </figure>
-);
-
 export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
     const study = getCaseStudy((await params).slug);
     if (!study) notFound();
 
     const others = caseStudies.filter((other) => other.slug !== study.slug);
+    const hasPosts = (await getPosts()).length > 0;
     const url = `${SITE_URL}/projects/${study.slug}`;
     const schema = {
         '@context': 'https://schema.org',
@@ -86,7 +69,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
     return (
         <>
-            <Header />
+            <Header showBlog={hasPosts} />
             <main className="mx-auto w-full max-w-3xl flex-1 px-6 pt-32 pb-28">
                 <Link href="/#projects" className="text-sm text-soft hover:text-ink transition-colors">
                     All projects
@@ -128,6 +111,16 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                         </dl>
                     </header>
 
+                    {study.screenshot && (
+                        <figure className="mt-14 lg:-mx-16">
+                            <ProjectScreenshot
+                                shot={study.screenshot}
+                                sizes="(min-width: 1024px) 896px, 100vw"
+                                zoomable
+                            />
+                        </figure>
+                    )}
+
                     {study.numbers && (
                         <section aria-label="Numbers" className="mt-16 border-y border-line py-8">
                             <ul className="grid grid-cols-2 gap-x-6 gap-y-7 sm:grid-cols-4">
@@ -140,6 +133,15 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                             </ul>
                         </section>
                     )}
+
+                    <section className="mt-16">
+                        <SectionTitle>The problem</SectionTitle>
+                        <div className="mt-5 max-w-[42rem] space-y-4 text-[17px] leading-relaxed">
+                            {study.problem.map((paragraph) => (
+                                <p key={paragraph}>{paragraph}</p>
+                            ))}
+                        </div>
+                    </section>
 
                     <section className="mt-16">
                         <SectionTitle>Overview</SectionTitle>
@@ -161,12 +163,41 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
                     <section className="mt-16">
                         <SectionTitle>Architecture</SectionTitle>
-                        <div className="mt-6 grid gap-10 sm:grid-cols-[repeat(auto-fit,minmax(16rem,1fr))]">
-                            {study.architecture.map((flow, i) => (
-                                <FlowDiagram key={flow.title ?? i} flow={flow} />
+                        <div className="mt-6 space-y-14">
+                            {study.diagrams.map((diagram, i) => (
+                                <ArchitectureDiagram key={diagram.title ?? i} diagram={diagram} />
                             ))}
                         </div>
                     </section>
+
+                    {study.services && (
+                        <section className="mt-16">
+                            <SectionTitle>Services</SectionTitle>
+                            <div className="mt-5 overflow-x-auto">
+                                <table className="w-full border-collapse text-left text-[15px]">
+                                    <thead>
+                                        <tr className="text-soft">
+                                            <th scope="col" className="border-b border-line py-2 pr-6 font-normal">Service</th>
+                                            <th scope="col" className="border-b border-line py-2 font-normal">What it does</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {study.services.map((service) => (
+                                            <tr key={service.name} className={service.mine ? '' : 'text-soft'}>
+                                                <td className="border-b border-line py-2 pr-6 align-top font-mono text-[13px] whitespace-nowrap">
+                                                    {service.name}
+                                                </td>
+                                                <td className="border-b border-line py-2 align-top">
+                                                    {service.role}
+                                                    {service.mine && <span className="ml-2 text-xs text-ink">· my part</span>}
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+                    )}
 
                     <section className="mt-16">
                         <SectionTitle>Highlights</SectionTitle>
@@ -181,6 +212,17 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                             ))}
                         </div>
                     </section>
+
+                    {study.results.length > 0 && (
+                        <section className="mt-16">
+                            <SectionTitle>Results</SectionTitle>
+                            <ul className="mt-5 max-w-[42rem] list-disc space-y-2 pl-5 text-[17px] leading-relaxed marker:text-line">
+                                {study.results.map((item) => (
+                                    <li key={item}>{item}</li>
+                                ))}
+                            </ul>
+                        </section>
+                    )}
                 </article>
 
                 <nav aria-label="More projects" className="mt-24 border-t border-line pt-10">

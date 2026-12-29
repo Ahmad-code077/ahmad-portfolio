@@ -27,15 +27,37 @@ export interface Experience {
     technologies?: string[];
 }
 
-export interface Flow {
+/** One box in an architecture diagram. `mine` marks the parts I built when the project was a team effort. */
+export interface DiagramNode {
+    label: string;
+    detail?: string;
+    mine?: boolean;
+}
+
+/** Rows run top to bottom with an arrow between each; boxes in the same row sit side by side. */
+export interface Diagram {
     title?: string;
-    steps: string[];
+    rows: DiagramNode[][];
     caption?: string;
+}
+
+export interface ServiceRow {
+    name: string;
+    role: string;
+    mine?: boolean;
 }
 
 export interface Highlight {
     title: string;
     body: string;
+}
+
+export interface Screenshot {
+    src: string;
+    alt: string;
+    width: number;
+    height: number;
+    caption?: string;
 }
 
 export interface Stat {
@@ -52,11 +74,16 @@ export interface CaseStudy {
     role: string;
     links: ExternalLink[];
     technologies: string[];
+    screenshot?: Screenshot;
+    problem: string[];
     overview: string[];
     built: string[];
-    architecture: Flow[];
+    diagrams: Diagram[];
+    /** Team projects: the whole system, with my parts marked. */
+    services?: ServiceRow[];
     highlights: Highlight[];
     numbers?: Stat[];
+    results: string[];
 }
 
 /** A smaller project listed on the home page only. */

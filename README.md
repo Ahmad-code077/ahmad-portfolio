@@ -8,7 +8,6 @@ This portfolio is designed to demonstrate real-world engineering skills, includi
 
 ## 🚀 Live Demo
 
-[Add your deployed link here]
 
 ---
 

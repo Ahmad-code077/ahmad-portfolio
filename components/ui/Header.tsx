@@ -9,12 +9,8 @@ import { MailIcon } from '@/components/ui/Icons';
 import { AvatarZoom } from '@/components/ui/AvatarZoom';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 
-const NAV_LINKS = [
-    { id: 'experience', label: 'Experience' },
-    { id: 'projects', label: 'Projects' },
-    { id: 'skills', label: 'Skills' },
-    { id: 'book', label: 'Book a call' },
-];
+// Home-page sections (smooth-scrolled on the home page) and separate pages, in nav order.
+type NavItem = { kind: 'section'; id: string; label: string } | { kind: 'page'; href: string; label: string };
 
 const initials = profile.name
     .split(' ')
@@ -22,9 +18,17 @@ const initials = profile.name
     .join('');
 
 /** Fixed bar; a hairline and blur appear once the page starts scrolling under it. */
-export const Header: React.FC = () => {
+export const Header: React.FC<{ showBlog?: boolean }> = ({ showBlog = false }) => {
     const [scrolled, setScrolled] = useState(false);
-    const onHome = usePathname() === '/';
+    const pathname = usePathname();
+    const onHome = pathname === '/';
+    const navItems: NavItem[] = [
+        { kind: 'section', id: 'experience', label: 'Experience' },
+        { kind: 'section', id: 'projects', label: 'Projects' },
+        ...(showBlog ? [{ kind: 'page', href: '/blog', label: 'Blog' } as const] : []),
+        { kind: 'page', href: '/about', label: 'About' },
+        { kind: 'section', id: 'book', label: 'Book a call' },
+    ];
     const email = contactLinks.find((link) => link.platform === 'Email');
 
     useEffect(() => {
@@ -73,16 +77,27 @@ export const Header: React.FC = () => {
 
                 <div className="flex items-center gap-4 sm:gap-6">
                     <nav aria-label="Primary" className="hidden sm:flex items-center gap-6 text-[15px] text-soft">
-                        {NAV_LINKS.map((link) => (
-                            <a
-                                key={link.id}
-                                href={onHome ? `#${link.id}` : `/#${link.id}`}
-                                onClick={(e) => onNav(e, link.id)}
-                                className="hover:text-ink transition-colors"
-                            >
-                                {link.label}
-                            </a>
-                        ))}
+                        {navItems.map((item) =>
+                            item.kind === 'section' ? (
+                                <a
+                                    key={item.id}
+                                    href={onHome ? `#${item.id}` : `/#${item.id}`}
+                                    onClick={(e) => onNav(e, item.id)}
+                                    className="hover:text-ink transition-colors"
+                                >
+                                    {item.label}
+                                </a>
+                            ) : (
+                                <Link
+                                    key={item.href}
+                                    href={item.href}
+                                    aria-current={pathname.startsWith(item.href) ? 'page' : undefined}
+                                    className="hover:text-ink transition-colors aria-[current=page]:text-ink"
+                                >
+                                    {item.label}
+                                </Link>
+                            ),
+                        )}
                     </nav>
 
                     {email && (

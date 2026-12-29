@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
+import createMDX from "@next/mdx";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  pageExtensions: ["ts", "tsx", "mdx"],
   images: {
     remotePatterns: [
       {
@@ -14,4 +15,21 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// Turbopack takes plugins by name with serializable options only.
+const withMDX = createMDX({
+  options: {
+    remarkPlugins: ["remark-gfm"],
+    rehypePlugins: [
+      [
+        "rehype-pretty-code",
+        {
+          theme: { light: "github-light", dark: "github-dark-dimmed" },
+          keepBackground: false,
+          defaultLang: "plaintext",
+        },
+      ],
+    ],
+  },
+});
+
+export default withMDX(nextConfig);

@@ -1,0 +1,72 @@
+export const metadata = {
+    title: "Building an AI job-application assistant that can't make things up",
+    description:
+        'How JobPilot writes application emails only from facts I can prove, sends each one exactly once, and stops following up when a recruiter replies.',
+    date: '2026-12-27',
+    tags: ['AI', 'LLM', 'Side project'],
+    draft: true,
+};
+
+Writing a good email for every job post takes ages. Asking an AI model to do it is quick, but the model will happily say you know tools you've never used and throw in numbers that sound impressive. Sending that to a recruiter is worse than sending nothing.
+
+So I built JobPilot, my own job-application assistant, around one rule: **the model can only use facts I can prove.** It runs on Next.js 16 and Supabase, on Vercel.
+
+## Seven steps, only two of them use AI
+
+I paste a job post, or a screenshot of one (the text is read in the browser). Then it goes through the same seven steps every time. Only two of them call the model.
+
+1. **Read the job post** (AI): role, company, recruiter, requirements and the skills it mentions.
+2. **Find the gaps** (plain code): skills the job wants that my profile doesn't show.
+3. **Collect my evidence** (plain code): every bullet from my experience and projects, each with an id.
+4. **Plan** (plain code): role, company, the gap list, and whether links are allowed.
+5. **Write the email** (AI).
+6. **Check it** (plain code). If it fails, the model gets one more try with the problems listed. Then it stops.
+7. **Save the draft**, with a record of how it was made.
+
+## Why it can't make things up
+
+Two things do most of the work.
+
+**The model sees less.** It never gets my whole profile. Just my evidence bullets, the gap list and the job details. It isn't told which skills matched, so there's nothing to stretch.
+
+**Every email gets checked, whatever the model was told.** A draft is thrown out if it:
+
+- claims a skill from the gap list,
+- has a link in it,
+- uses a number that isn't in my evidence.
+
+Telling a model what to do is a request. Checking what it wrote is a guarantee. Even if the model ignores the prompt completely, a made-up claim never reaches a recruiter.
+
+There are limits on cost too: at most two model calls per email, a per-user rate limit, and only one email being written per application at a time.
+
+## Sending each email exactly once
+
+Nothing goes out until I approve it. After that, the hard part is making sure each email is sent **once**, even when something breaks halfway.
+
+Before sending, the app claims the email with one database update. Two requests can't both win:
+
+```sql
+-- Simplified: only one request can move an email to 'sending'.
+UPDATE application_emails
+SET status = 'sending'
+WHERE id = $1 AND status IN ('draft', 'failed')
+RETURNING id;
+```
+
+It's only marked as sent after the mail server accepts it. And if something fails at a point where the email might already have gone out, it doesn't retry. It marks it as failed and lets me decide. A retry that might send a second copy is worse than no retry.
+
+## Follow-ups that stop when someone replies
+
+If nobody replies, follow-ups are scheduled for me: the first one 3 working days later, the second 4 working days after that. They only go out Tuesday to Thursday, between 9 and 11 AM, at a random time in that window.
+
+Every morning, before any follow-ups go out, the app checks my inbox. It only reads email headers and never downloads the message itself. If a reply matches one of my emails, that application is marked as replied and its follow-ups are cancelled. It checks again right before each send, so a reply that comes in at the last minute still stops it.
+
+## Small things that matter
+
+- **Privacy.** Each user can only see their own data, the scheduled jobs need a secret to run, and the logs never include passwords, email text or addresses.
+- **Tests that don't need the internet.** The scheduler, the inbox matching and the limits are tested without calling OpenAI, the mail server or the database.
+- **One page for what needs me.** Drafts to review, failed sends, upcoming follow-ups and new replies, all in one place.
+
+## What I learned
+
+The AI part was the easy bit. The real work was everything around it: what the model gets to see, checking what it writes, and making sure sending is safe when things fail. That's true for most AI features that actually do something in the real world.
