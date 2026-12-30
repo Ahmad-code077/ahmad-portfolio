@@ -6,7 +6,7 @@ import { Footer } from '@/components/ui/Footer';
 import { ArrowUpRightIcon } from '@/components/ui/Icons';
 import { caseStudies, getCaseStudy } from '@/lib/data';
 import { ProjectScreenshot } from '@/components/ui/ProjectScreenshot';
-import { ArchitectureDiagram } from '@/components/ui/ArchitectureDiagram';
+import { SystemDiagram } from '@/components/ui/SystemDiagram';
 import { JsonLd } from '@/components/JsonLd';
 import { PERSON_ID, SITE_URL } from '@/lib/site';
 import { getPosts } from '@/lib/posts';
@@ -163,10 +163,12 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
                     <section className="mt-16">
                         <SectionTitle>Architecture</SectionTitle>
-                        <div className="mt-6 space-y-14">
-                            {study.diagrams.map((diagram, i) => (
-                                <ArchitectureDiagram key={diagram.title ?? i} diagram={diagram} />
-                            ))}
+                        <p className="mt-3 max-w-[42rem] text-[15px] leading-relaxed text-soft">
+                            Hover or tap a part to see what it talks to, or hover a step below to follow it through the
+                            system.
+                        </p>
+                        <div className="mt-6">
+                            <SystemDiagram diagram={study.system} title={study.name} />
                         </div>
                     </section>
 

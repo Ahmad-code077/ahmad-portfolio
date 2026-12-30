@@ -3,6 +3,10 @@ import createMDX from "@next/mdx";
 
 const nextConfig: NextConfig = {
   pageExtensions: ["ts", "tsx", "mdx"],
+  // The resume used to live at /resume.pdf; keep old links working.
+  async redirects() {
+    return [{ source: "/resume.pdf", destination: "/Ahmad_Mamoon_Resume.pdf", permanent: true }];
+  },
   images: {
     remotePatterns: [
       {

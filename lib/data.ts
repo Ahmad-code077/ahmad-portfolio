@@ -142,147 +142,11 @@ export const experience: Experience[] = [
 
 export const caseStudies: CaseStudy[] = [
     {
-        slug: "aidar",
-        title: "AIDaR — AI Data Readiness Platform",
-        name: "AIDaR",
-        summary:
-            "A platform that tells a team whether their database is ready for AI, built for an enterprise healthcare client.",
-        role: "Senior Software Engineer at Algotix.ai",
-        links: [{ label: "Related workshop", url: "https://aidar-workshop.github.io/2026/" }],
-        technologies: [
-            "Python", "FastAPI", "SQLAlchemy", "Pydantic", "PostgreSQL", "Snowflake", "Oracle", "Redshift",
-            "Redis", "Temporal Cloud", "Terraform", "Helm", "Kubernetes (EKS)", "AWS", "GitHub Actions", "GitLab CI/CD",
-        ],
-        problem: [
-            "Teams want to train AI on their data, or point AI assistants at their databases. Usually nobody knows whether that data is clean, well described or structured well enough until something goes wrong.",
-        ],
-        overview: [
-            "You connect your database with a read-only login. AIDaR reads its metadata (tables, columns, types and how they relate), runs 43 automated checks on the structure and the data, and gives you a score for five areas, plus what to fix.",
-            "The five areas are data quality, meaning and documentation, structure, access and governance, and how well the data generalises. It works with PostgreSQL, Oracle, Snowflake and Redshift.",
-        ],
-        built: [
-            "The job system that runs assessments in the background, first on Redis queues and then on Temporal Cloud, so long runs survive restarts.",
-            "Two of the structure checks: one that spots tables mixing different levels of detail, and one that spots columns holding lists instead of single values.",
-            "An experiment measuring whether giving the AI agent skills makes it cheaper and faster. The findings became 5 new candidate checks.",
-            "The deployment: a Helm chart, Terraform, CI/CD to Kubernetes, and database roles with only the access they need.",
-        ],
-        diagrams: [
-            {
-                title: "How an assessment runs",
-                rows: [
-                    [{ label: "Connect a database", detail: "read-only login" }],
-                    [{ label: "Read the metadata", detail: "tables, columns, types, relationships" }],
-                    [
-                        { label: "Background jobs", detail: "Temporal Cloud", mine: true },
-                        { label: "Sessions", detail: "Redis", mine: true },
-                    ],
-                    [{ label: "43 automated checks", detail: "structure and data" }],
-                    [{ label: "Readiness report", detail: "a score for each of 5 areas, plus what to fix" }],
-                ],
-                caption: "Solid boxes are the parts I built; I also wrote two of the structure checks.",
-            },
-            {
-                title: "Deployment",
-                rows: [
-                    [{ label: "CI/CD", detail: "GitHub Actions, GitLab CI/CD", mine: true }],
-                    [
-                        { label: "Helm chart", mine: true },
-                        { label: "Terraform", detail: "S3, ECR, RDS, Redis, IAM", mine: true },
-                    ],
-                    [{ label: "Kubernetes (EKS)", detail: "least-privilege database roles", mine: true }],
-                ],
-            },
-        ],
-        highlights: [
-            {
-                title: "Jobs that don't get lost",
-                body: "An assessment can run for a long time. I first built the job processing on Redis queues, then moved it to Temporal Cloud so a run picks up where it left off after a crash or a deploy. User sessions stay in Redis.",
-            },
-            {
-                title: "Do agent skills pay off?",
-                body: "I ran the same questions through the AI agent with and without skills. With skills it was cheaper by up to 33% and faster by up to 51%, on 6 of 7 questions. What we learned became 5 candidate checks.",
-            },
-            {
-                title: "From code to Kubernetes",
-                body: "A Helm chart, Terraform for the cloud pieces, CI/CD to a dev Kubernetes cluster, least-privilege database roles, and 14+ dependency vulnerabilities cleared.",
-            },
-        ],
-        numbers: [
-            { value: "43", label: "automated checks" },
-            { value: "5", label: "readiness areas scored" },
-            { value: "Up to 33%", label: "lower LLM cost with skills" },
-            { value: "Up to 51%", label: "lower latency with skills" },
-            { value: "45+ / 65+", label: "pull requests authored / reviewed" },
-        ],
-        results: [
-            "Teams get a clear readiness score and a list of fixes before they put their data in front of AI.",
-            "Assessments run in the background and survive restarts.",
-            "Agent skills shown to cut LLM cost by up to 33% and latency by up to 51%, turned into 5 candidate checks.",
-            "14+ dependency vulnerabilities cleared; 45+ pull requests authored and 65+ reviewed.",
-        ],
-    },
-    {
-        slug: "healthcare-data-migration",
-        title: "Moving a 650 GiB healthcare database to AWS",
-        name: "Healthcare data migration",
-        summary:
-            "An ETL pipeline that copied a 490M+ row database into AWS, reshaped it and proved nothing was lost, for an enterprise healthcare client.",
-        role: "Senior Software Engineer at Algotix.ai",
-        links: [],
-        technologies: ["Python", "PostgreSQL", "pandas", "PyArrow", "Parquet", "boto3", "Amazon S3", "AWS KMS", "Amazon RDS"],
-        problem: [
-            "The client's data had to move into AWS before the team could work with it there. It was large, it was healthcare data so it had to stay encrypted the whole way, and the copy was only useful if we could prove it matched the source.",
-        ],
-        overview: [
-            "The pipeline extracts the data from the source PostgreSQL database, reshapes it, writes it to S3 as encrypted Parquet files, and loads it into PostgreSQL on Amazon RDS.",
-            "The Parquet files on S3 act as a checkpoint: if a load fails, it restarts from S3 instead of reading the source again. The copy only counted once it passed three kinds of checks.",
-        ],
-        built: [
-            "The whole pipeline: extract, transform, write to S3, load into RDS.",
-            "Encryption with KMS on every file written to S3, including large multi-part uploads.",
-            "The checks: row counts, joins between tables still matching, and real business queries giving the same answers on both sides.",
-        ],
-        diagrams: [
-            {
-                rows: [
-                    [{ label: "Extract", detail: "source PostgreSQL, 26 tables", mine: true }],
-                    [{ label: "Transform", detail: "reshape into the target tables", mine: true }],
-                    [{ label: "Amazon S3", detail: "encrypted Parquet, the restart point", mine: true }],
-                    [{ label: "Load", detail: "PostgreSQL on Amazon RDS", mine: true }],
-                    [
-                        { label: "Row counts", mine: true },
-                        { label: "Joins still match", mine: true },
-                        { label: "Same query answers", mine: true },
-                    ],
-                ],
-                caption: "The copy only counted once every check passed.",
-            },
-        ],
-        highlights: [
-            {
-                title: "Every row accounted for",
-                body: "26 source tables became 460M+ result rows and 31M condition rows, 650 GiB in the final copy. Nothing was signed off until the counts, the joins and the business queries all matched.",
-            },
-            {
-                title: "A silent encryption gap, closed",
-                body: "Large files go to S3 in parts, and those parts weren't all getting the encryption setting. Nothing failed, so it was easy to miss. I found it and made KMS encryption required on every write.",
-            },
-        ],
-        numbers: [
-            { value: "650 GiB", label: "moved to AWS RDS" },
-            { value: "490M+", label: "rows copied and verified" },
-        ],
-        results: [
-            "A 650 GiB, 490M+ row database moved into AWS RDS, verified by row counts, joins and business queries.",
-            "Encrypted the whole way, with a silent gap in large S3 uploads found and closed.",
-        ],
-    },
-    {
         slug: "self-learning-support-agent",
-        title: "Self-Learning Support Agent (RAG)",
+        title: "Self-Learning Support Agent",
         name: "Self-Learning Support Agent",
         summary:
-            "An AI support agent that answers order, shipping and returns tickets from live data, checks its own drafts before sending, and learns from the replies the team writes.",
+            "An AI agent that handles customer questions about orders, shipping and returns using real order data. It checks its replies before sending and learns from the team's feedback.",
         role: "Personal project, designed and built end to end",
         links: [{ label: "GitHub repo", url: "https://github.com/Ahmad-code077/self-learning-support-agent-rag" }],
         technologies: [
@@ -306,41 +170,273 @@ export const caseStudies: CaseStudy[] = [
             "A learning loop that compares the agent's draft with the reply the team actually sent.",
             "Replay and eval commands, Langfuse tracing, and protection on the webhook and outbound APIs.",
         ],
-        diagrams: [
-            {
-                title: "How a ticket is answered",
-                rows: [
-                    [{ label: "Helpdesk webhook", detail: "new customer message" }],
-                    [{ label: "Eligibility", detail: "rules: who spoke last, channel, already answered" }],
-                    [{ label: "Input screen", detail: "prompt-injection attempts go to a person" }],
-                    [{ label: "Intent", detail: "what the latest message actually asks" }],
-                    [{ label: "Planner", detail: "searches with tool calls, picks the lookups" }],
-                    [
-                        { label: "Knowledge search", detail: "pgvector: procedures, knowledge, past tickets, lessons" },
-                        { label: "Live lookups", detail: "Shopify, warehouse, courier, fit check" },
+        system: {
+            layers: [
+                {
+                    label: "Helpdesk",
+                    nodes: [
+                        {
+                            id: "gorgias-in",
+                            label: "Gorgias",
+                            detail: "new customer message",
+                            kind: "external",
+                            icon: "inbox",
+                        },
                     ],
-                    [{ label: "Writer", detail: "reply, internal note, tags" }],
-                    [{ label: "Evaluator", detail: "pass, rewrite with a fix, or human review" }],
-                    [{ label: "Output check", detail: "links, contact details, leaked text, length" }],
-                    [
-                        { label: "Send", detail: "reply and tags" },
-                        { label: "Human hand-off", detail: "suggested reply as a note, team alerted" },
+                },
+                {
+                    label: "Webhook API",
+                    nodes: [
+                        {
+                            id: "api",
+                            label: "Webhook API",
+                            detail: "FastAPI: token, rate and size limits",
+                            kind: "service",
+                        },
                     ],
-                ],
-                caption: "Searches and lookups run in parallel. A rewrite verdict sends the draft back to the writer with one specific fix.",
-            },
-            {
-                title: "The learning loop",
-                rows: [
-                    [{ label: "Escalated draft", detail: "saved when a ticket goes to a person" }],
-                    [{ label: "Team reply", detail: "what the person actually sent" }],
-                    [{ label: "Compare", detail: "7 quality gates, personal data masked first" }],
-                    [{ label: "Lesson", detail: "stored and embedded like any other knowledge" }],
-                    [{ label: "Next similar ticket", detail: "the writer uses the lesson" }],
-                ],
-                caption: "A lesson is only stored if it passes all seven gates.",
-            },
-        ],
+                },
+                {
+                    label: "Understand",
+                    nodes: [
+                        {
+                            id: "screen",
+                            label: "Input screen",
+                            detail: "rules and prompt-injection check",
+                            kind: "service",
+                            icon: "shield",
+                        },
+                        {
+                            id: "intent",
+                            label: "Intent",
+                            detail: "OpenAI: what the message asks",
+                            kind: "ai",
+                        },
+                        {
+                            id: "planner",
+                            label: "Planner",
+                            detail: "OpenAI tool calls: search first",
+                            kind: "ai",
+                        },
+                    ],
+                },
+                {
+                    label: "Retrieve, in parallel",
+                    nodes: [
+                        {
+                            id: "search",
+                            label: "Knowledge search",
+                            detail: "procedures, knowledge, past tickets, lessons",
+                            kind: "service",
+                            icon: "search",
+                        },
+                        {
+                            id: "lookups",
+                            label: "Live lookups",
+                            detail: "order, warehouse, courier, fit check",
+                            kind: "service",
+                            icon: "package",
+                        },
+                    ],
+                },
+                {
+                    label: "Data and live services",
+                    nodes: [
+                        {
+                            id: "db",
+                            label: "Postgres + pgvector",
+                            detail: "Supabase: knowledge, lessons, runs",
+                            kind: "datastore",
+                        },
+                        {
+                            id: "apis",
+                            label: "Order and shipping APIs",
+                            detail: "Shopify, Floship, FedEx, SerpAPI",
+                            kind: "external",
+                        },
+                    ],
+                },
+                {
+                    label: "Answer",
+                    nodes: [
+                        {
+                            id: "writer",
+                            label: "Writer",
+                            detail: "OpenAI: reply, note and tags",
+                            kind: "ai",
+                        },
+                        {
+                            id: "evaluator",
+                            label: "Evaluator",
+                            detail: "OpenAI: pass, rewrite or human",
+                            kind: "ai",
+                        },
+                        {
+                            id: "check",
+                            label: "Output check",
+                            detail: "links, contacts, leaks, length",
+                            kind: "service",
+                            icon: "check",
+                        },
+                    ],
+                },
+                {
+                    label: "Act",
+                    nodes: [
+                        {
+                            id: "gorgias-out",
+                            label: "Gorgias",
+                            detail: "send reply, or note for a person",
+                            kind: "external",
+                            icon: "send",
+                        },
+                        {
+                            id: "clickup",
+                            label: "ClickUp",
+                            detail: "alert the team",
+                            kind: "external",
+                            icon: "bell",
+                        },
+                    ],
+                },
+                {
+                    label: "Background",
+                    nodes: [
+                        {
+                            id: "learn",
+                            label: "Learning job",
+                            detail: "daily: draft vs team reply, 7 gates",
+                            kind: "worker",
+                            icon: "refresh",
+                        },
+                        {
+                            id: "langfuse",
+                            label: "Langfuse",
+                            detail: "a trace per ticket, a span per step",
+                            kind: "infra",
+                            icon: "activity",
+                        },
+                    ],
+                },
+            ],
+            edges: [
+                {
+                    from: "gorgias-in",
+                    to: "api",
+                    label: "webhook",
+                    step: 1,
+                },
+                {
+                    from: "api",
+                    to: "screen",
+                    label: "background run",
+                    step: 2,
+                    async: true,
+                },
+                {
+                    from: "screen",
+                    to: "intent",
+                    step: 3,
+                },
+                {
+                    from: "intent",
+                    to: "planner",
+                    step: 4,
+                },
+                {
+                    from: "planner",
+                    to: "search",
+                    label: "queries",
+                    step: 5,
+                },
+                {
+                    from: "planner",
+                    to: "lookups",
+                    label: "lookups",
+                    step: 5,
+                },
+                {
+                    from: "search",
+                    to: "db",
+                    label: "vector search",
+                    step: 5,
+                },
+                {
+                    from: "lookups",
+                    to: "apis",
+                    label: "API calls",
+                    step: 5,
+                },
+                {
+                    from: "db",
+                    to: "writer",
+                    label: "knowledge",
+                    step: 6,
+                },
+                {
+                    from: "apis",
+                    to: "writer",
+                    label: "live data",
+                    step: 6,
+                },
+                {
+                    from: "writer",
+                    to: "evaluator",
+                    label: "draft",
+                    step: 7,
+                },
+                {
+                    from: "evaluator",
+                    to: "writer",
+                    label: "rewrite + fix",
+                    step: 7,
+                },
+                {
+                    from: "evaluator",
+                    to: "check",
+                    label: "pass",
+                    step: 8,
+                },
+                {
+                    from: "check",
+                    to: "gorgias-out",
+                    label: "reply or note",
+                    step: 9,
+                },
+                {
+                    from: "check",
+                    to: "clickup",
+                    label: "escalation",
+                    step: 9,
+                },
+                {
+                    from: "learn",
+                    to: "gorgias-out",
+                    label: "team replies",
+                    step: 10,
+                },
+                {
+                    from: "learn",
+                    to: "db",
+                    label: "lessons",
+                    step: 10,
+                    async: true,
+                    route: "left",
+                },
+            ],
+            steps: [
+                "A customer writes in and Gorgias calls the webhook. The API checks the token, the request size and the rate limit, then answers straight away.",
+                "The ticket is processed in the background, starting with rules: who spoke last, whether a person already replied, and a screen for prompt-injection attempts.",
+                "A model works out what the latest message is actually asking. A \"thanks!\" never becomes a new request.",
+                "The planner searches procedures and knowledge through tool calls, then decides which searches and live lookups it needs.",
+                "Searches and lookups run in parallel: vector search in Postgres, plus order, warehouse, courier and fit-check data. A lookup that fails is passed on as unavailable, never guessed.",
+                "The writer gets all of it as evidence and drafts a reply, an internal note and tags.",
+                "The evaluator checks the draft against the evidence. A rewrite goes back to the writer with one specific fix.",
+                "Code checks the final reply: allowed links only, no other contact details, no leaked notes or prompt text, and a length limit.",
+                "Safe replies are sent with tags. Anything uncertain becomes an internal note with a suggested reply, and the team gets a ClickUp alert.",
+                "Every day the learning job compares escalated drafts with what the team actually sent, and stores a lesson only if it passes 7 gates.",
+            ],
+            caption: "Every ticket is one Langfuse trace, with a span per step and every model call recorded.",
+        },
         highlights: [
             {
                 title: "It learns from the team",
@@ -381,10 +477,566 @@ export const caseStudies: CaseStudy[] = [
         ],
     },
     {
+        slug: "aidar",
+        title: "AIDaR: AI Data Readiness Platform",
+        name: "AIDaR",
+        summary:
+            "Connect a database and find out whether its data is ready for AI, where the problems are, and what needs fixing first. Built for an enterprise healthcare client.",
+        role: "Senior Software Engineer at Algotix.ai",
+        links: [{ label: "Related workshop", url: "https://aidar-workshop.github.io/2026/" }],
+        technologies: [
+            "Python", "FastAPI", "SQLAlchemy", "Pydantic", "PostgreSQL", "Snowflake", "Oracle", "Redshift",
+            "Redis", "Temporal Cloud", "Terraform", "Helm", "Kubernetes (EKS)", "AWS", "GitHub Actions", "GitLab CI/CD",
+        ],
+        problem: [
+            "Teams want to train AI on their data, or point AI assistants at their databases. Usually nobody knows whether that data is clean, well described or structured well enough until something goes wrong.",
+        ],
+        overview: [
+            "You connect your database with a read-only login. AIDaR reads its metadata (tables, columns, types and how they relate), runs 43 automated checks on the structure and the data, and gives you a score for five areas, plus what to fix.",
+            "The five areas are data quality, meaning and documentation, structure, access and governance, and how well the data generalises. It works with PostgreSQL, Oracle, Snowflake and Redshift.",
+        ],
+        built: [
+            "The job system that runs assessments in the background, first on Redis queues and then on Temporal Cloud, so long runs survive restarts.",
+            "Two of the structure checks: one that spots tables mixing different levels of detail, and one that spots columns holding lists instead of single values.",
+            "An experiment measuring whether giving the AI agent skills makes it cheaper and faster. The findings became 5 new candidate checks.",
+            "The deployment: a Helm chart, Terraform, CI/CD to Kubernetes, and database roles with only the access they need.",
+        ],
+        system: {
+            showOwnership: true,
+            layers: [
+                {
+                    label: "Ways in",
+                    nodes: [
+                        {
+                            id: "user",
+                            label: "Web dashboard",
+                            detail: "start runs, read reports",
+                            kind: "client",
+                        },
+                        {
+                            id: "cli",
+                            label: "CLI",
+                            detail: "run from a terminal",
+                            kind: "client",
+                            icon: "terminal",
+                        },
+                        {
+                            id: "sdk",
+                            label: "Python SDK",
+                            detail: "run from your own code",
+                            kind: "client",
+                            icon: "code",
+                        },
+                    ],
+                },
+                {
+                    label: "API",
+                    nodes: [
+                        {
+                            id: "api",
+                            label: "API",
+                            detail: "FastAPI",
+                            kind: "service",
+                        },
+                    ],
+                },
+                {
+                    label: "Orchestration",
+                    nodes: [
+                        {
+                            id: "temporal",
+                            label: "Durable job system",
+                            detail: "Temporal Cloud",
+                            kind: "queue",
+                            icon: "workflow",
+                            mine: true,
+                        },
+                        {
+                            id: "redis",
+                            label: "Sessions",
+                            detail: "Redis",
+                            kind: "datastore",
+                            mine: true,
+                        },
+                    ],
+                },
+                {
+                    label: "Assessment workers",
+                    nodes: [
+                        {
+                            id: "crawl",
+                            label: "Metadata crawler",
+                            detail: "tables, columns, types, relationships",
+                            kind: "worker",
+                            icon: "search",
+                        },
+                        {
+                            id: "checks",
+                            label: "43 automated checks",
+                            detail: "structure and data, 2 written by me",
+                            kind: "worker",
+                            icon: "check",
+                        },
+                        {
+                            id: "score",
+                            label: "Readiness scoring",
+                            detail: "5 areas, plus what to fix",
+                            kind: "service",
+                            icon: "chart",
+                        },
+                    ],
+                },
+                {
+                    label: "Data",
+                    nodes: [
+                        {
+                            id: "source",
+                            label: "Your database",
+                            detail: "PostgreSQL, Oracle, Snowflake, Redshift",
+                            kind: "external",
+                            icon: "database",
+                        },
+                        {
+                            id: "files",
+                            label: "Artifacts",
+                            detail: "Amazon S3",
+                            kind: "storage",
+                        },
+                        {
+                            id: "platform",
+                            label: "Platform database",
+                            detail: "PostgreSQL: runs and results",
+                            kind: "datastore",
+                        },
+                    ],
+                },
+                {
+                    label: "Deployment",
+                    nodes: [
+                        {
+                            id: "ci",
+                            label: "CI/CD",
+                            detail: "GitHub Actions, GitLab",
+                            kind: "infra",
+                            icon: "branch",
+                            mine: true,
+                        },
+                        {
+                            id: "ecr",
+                            label: "Images",
+                            detail: "Amazon ECR",
+                            kind: "infra",
+                            mine: true,
+                        },
+                        {
+                            id: "eks",
+                            label: "Kubernetes (EKS)",
+                            detail: "Helm chart, least-privilege DB roles",
+                            kind: "infra",
+                            icon: "wheel",
+                            mine: true,
+                        },
+                        {
+                            id: "tf",
+                            label: "Terraform",
+                            detail: "creates S3, ECR, RDS, Redis, IAM",
+                            kind: "infra",
+                            icon: "layers",
+                            mine: true,
+                        },
+                    ],
+                },
+            ],
+            edges: [
+                {
+                    from: "user",
+                    to: "api",
+                    label: "HTTPS",
+                    step: 1,
+                },
+                {
+                    from: "cli",
+                    to: "api",
+                    label: "HTTPS",
+                    step: 1,
+                },
+                {
+                    from: "sdk",
+                    to: "api",
+                    label: "HTTPS",
+                    step: 1,
+                },
+                {
+                    from: "api",
+                    to: "redis",
+                    label: "session",
+                    step: 2,
+                },
+                {
+                    from: "api",
+                    to: "temporal",
+                    label: "start workflow",
+                    step: 2,
+                },
+                {
+                    from: "temporal",
+                    to: "crawl",
+                    label: "run steps",
+                    step: 3,
+                    async: true,
+                },
+                {
+                    from: "crawl",
+                    to: "source",
+                    label: "read-only metadata",
+                    step: 4,
+                },
+                {
+                    from: "crawl",
+                    to: "checks",
+                    step: 5,
+                },
+                {
+                    from: "checks",
+                    to: "source",
+                    label: "read-only queries",
+                    step: 5,
+                },
+                {
+                    from: "checks",
+                    to: "score",
+                    step: 6,
+                },
+                {
+                    from: "score",
+                    to: "files",
+                    label: "report files",
+                    step: 6,
+                },
+                {
+                    from: "score",
+                    to: "platform",
+                    label: "results",
+                    step: 6,
+                },
+                {
+                    from: "platform",
+                    to: "api",
+                    label: "read results",
+                    step: 7,
+                    route: "right",
+                },
+                {
+                    from: "api",
+                    to: "user",
+                    label: "readiness report",
+                    step: 7,
+                },
+                {
+                    from: "ci",
+                    to: "ecr",
+                    label: "push image",
+                    step: 8,
+                },
+                {
+                    from: "ecr",
+                    to: "eks",
+                    label: "pull image",
+                    step: 8,
+                },
+            ],
+            steps: [
+                "An assessment can start from the web dashboard, the CLI or the Python SDK. All three call the same API.",
+                "The API keeps the user's session in Redis and starts a durable workflow on Temporal Cloud.",
+                "Temporal hands the steps to the assessment workers. If a worker crashes or restarts, the run carries on where it stopped.",
+                "The crawler connects with a read-only login and reads the database's metadata: tables, columns, types and how they relate.",
+                "43 automated checks look at the structure and the data, using read-only queries only.",
+                "The results are scored across five readiness areas and saved, with report files stored on S3.",
+                "The API reads the results back, and the readiness report, with what to fix first, shows in the dashboard or comes back to the CLI and SDK.",
+                "Deployment: CI builds the images and pushes them to ECR, Kubernetes runs them from a Helm chart, and Terraform creates the cloud resources.",
+            ],
+            caption: "Dark boxes are the parts I built. I also wrote two of the 43 checks.",
+        },
+        highlights: [
+            {
+                title: "Jobs that don't get lost",
+                body: "An assessment can run for a long time. I first built the job processing on Redis queues, then moved it to Temporal Cloud so a run picks up where it left off after a crash or a deploy. User sessions stay in Redis.",
+            },
+            {
+                title: "Do agent skills pay off?",
+                body: "I ran the same questions through the AI agent with and without skills. With skills it was cheaper by up to 33% and faster by up to 51%, on 6 of 7 questions. What we learned became 5 candidate checks.",
+            },
+            {
+                title: "From code to Kubernetes",
+                body: "A Helm chart, Terraform for the cloud pieces, CI/CD to a dev Kubernetes cluster, least-privilege database roles, and 14+ dependency vulnerabilities cleared.",
+            },
+        ],
+        numbers: [
+            { value: "43", label: "automated checks" },
+            { value: "5", label: "readiness areas scored" },
+            { value: "Up to 33%", label: "lower LLM cost with skills" },
+            { value: "Up to 51%", label: "lower latency with skills" },
+            { value: "45+ / 65+", label: "pull requests authored / reviewed" },
+        ],
+        results: [
+            "Teams get a clear readiness score and a list of fixes before they put their data in front of AI.",
+            "Assessments run in the background and survive restarts.",
+            "Agent skills shown to cut LLM cost by up to 33% and latency by up to 51%, turned into 5 candidate checks.",
+            "14+ dependency vulnerabilities cleared; 45+ pull requests authored and 65+ reviewed.",
+        ],
+    },
+    {
+        slug: "healthcare-data-migration",
+        title: "Moving a 650 GiB Healthcare Database to AWS",
+        name: "Healthcare data migration",
+        summary:
+            "Moved a huge healthcare database containing over 490 million rows to AWS, transformed the data along the way, and verified that everything made it across correctly. That gave us a safe copy to test fixes on, without touching the real database.",
+        role: "Senior Software Engineer at Algotix.ai",
+        links: [],
+        technologies: ["Python", "PostgreSQL", "pandas", "PyArrow", "Parquet", "boto3", "Amazon S3", "AWS KMS", "Amazon RDS"],
+        problem: [
+            "AIDaR finds problems in a database and gives you the SQL to fix them. But we couldn't test those fixes on the client's real database. It's production healthcare data, and it should only ever get read queries: no inserts, updates or deletes.",
+            "So we needed our own full copy to try the fixes on. It was large, it was healthcare data so it had to stay encrypted the whole way, and the copy was only useful if we could prove it matched the source.",
+        ],
+        overview: [
+            "We set up our own PostgreSQL database on Amazon RDS, and I built a pipeline to fill it. It reads from the source database with read-only queries, reshapes the data, writes it to S3 as encrypted Parquet files, and loads it into RDS.",
+            "The copy is where the testing happens: we run AIDaR's suggested fixes there and check the results, while the real database only ever sees read queries.",
+            "The Parquet files on S3 act as a checkpoint: if a load fails, it restarts from S3 instead of reading the source again. The copy only counted once it passed three kinds of checks.",
+        ],
+        built: [
+            "The whole pipeline: extract with read-only queries, transform, write to S3, load into RDS.",
+            "Our own copy on Amazon RDS, used to test AIDaR's suggested fixes safely.",
+            "Encryption with KMS on every file written to S3, including large multi-part uploads.",
+            "The checks: row counts, joins between tables still matching, and real business queries giving the same answers on both sides.",
+        ],
+        system: {
+            layers: [
+                {
+                    label: "Client environment, read-only",
+                    nodes: [
+                        {
+                            id: "source",
+                            label: "Source database",
+                            detail: "PostgreSQL, 26 tables",
+                            kind: "datastore",
+                        },
+                    ],
+                },
+                {
+                    label: "Pipeline (Python)",
+                    nodes: [
+                        {
+                            id: "extract",
+                            label: "Extract",
+                            detail: "read-only queries",
+                            kind: "worker",
+                            icon: "download",
+                        },
+                        {
+                            id: "transform",
+                            label: "Transform",
+                            detail: "pandas, PyArrow: reshape tables",
+                            kind: "service",
+                            icon: "shuffle",
+                        },
+                        {
+                            id: "upload",
+                            label: "Write Parquet",
+                            detail: "boto3 multipart upload",
+                            kind: "service",
+                            icon: "upload",
+                        },
+                    ],
+                },
+                {
+                    label: "Checkpoint",
+                    nodes: [
+                        {
+                            id: "kms",
+                            label: "AWS KMS",
+                            detail: "key enforced on every part",
+                            kind: "infra",
+                            icon: "key",
+                        },
+                        {
+                            id: "s3",
+                            label: "Amazon S3",
+                            detail: "encrypted Parquet files",
+                            kind: "storage",
+                        },
+                    ],
+                },
+                {
+                    label: "Our copy",
+                    nodes: [
+                        {
+                            id: "load",
+                            label: "Load",
+                            detail: "restarts from S3 if it fails",
+                            kind: "worker",
+                            icon: "import",
+                        },
+                        {
+                            id: "rds",
+                            label: "PostgreSQL on Amazon RDS",
+                            detail: "650 GiB, 490M+ rows",
+                            kind: "datastore",
+                        },
+                    ],
+                },
+                {
+                    label: "Verification",
+                    nodes: [
+                        {
+                            id: "queries",
+                            label: "Business queries",
+                            detail: "same answers on both sides",
+                            kind: "service",
+                            icon: "search",
+                        },
+                        {
+                            id: "joins",
+                            label: "Join integrity",
+                            detail: "tables still line up",
+                            kind: "service",
+                            icon: "link",
+                        },
+                        {
+                            id: "counts",
+                            label: "Row counts",
+                            detail: "nothing lost or added",
+                            kind: "service",
+                            icon: "hash",
+                        },
+                    ],
+                },
+                {
+                    label: "Testing",
+                    nodes: [
+                        {
+                            id: "aidar",
+                            label: "AIDaR's suggested fixes",
+                            detail: "inserts, updates, deletes",
+                            kind: "external",
+                            icon: "wrench",
+                        },
+                    ],
+                },
+            ],
+            edges: [
+                {
+                    from: "source",
+                    to: "extract",
+                    label: "SELECT only",
+                    step: 1,
+                },
+                {
+                    from: "extract",
+                    to: "transform",
+                    label: "rows",
+                    step: 2,
+                },
+                {
+                    from: "transform",
+                    to: "upload",
+                    label: "Parquet",
+                    step: 3,
+                },
+                {
+                    from: "upload",
+                    to: "s3",
+                    label: "multipart upload",
+                    step: 4,
+                },
+                {
+                    from: "kms",
+                    to: "s3",
+                    label: "encrypt",
+                    step: 4,
+                },
+                {
+                    from: "s3",
+                    to: "load",
+                    label: "read Parquet",
+                    step: 5,
+                },
+                {
+                    from: "load",
+                    to: "rds",
+                    label: "load",
+                    step: 5,
+                },
+                {
+                    from: "rds",
+                    to: "queries",
+                    step: 6,
+                },
+                {
+                    from: "rds",
+                    to: "joins",
+                    step: 6,
+                },
+                {
+                    from: "rds",
+                    to: "counts",
+                    step: 6,
+                },
+                {
+                    from: "queries",
+                    to: "source",
+                    label: "same query, read-only",
+                    step: 6,
+                    route: "left",
+                },
+                {
+                    from: "aidar",
+                    to: "rds",
+                    label: "test fixes",
+                    step: 7,
+                    route: "right",
+                },
+            ],
+            steps: [
+                "The pipeline reads the source database with read-only queries. It never writes to it.",
+                "Each table is reshaped into the layout we needed, with pandas and PyArrow.",
+                "The data is written out as Parquet files.",
+                "The files go to S3 as multipart uploads, with a KMS key enforced on every part, so nothing lands unencrypted.",
+                "The loader reads the Parquet files into our own PostgreSQL on RDS. If a load fails, it restarts from S3 instead of reading the source again.",
+                "Three checks compare the copy with the source: row counts, joins between tables, and real business queries giving the same answers.",
+                "AIDaR's suggested fixes run on the copy, so the real database only ever gets read queries.",
+            ],
+            caption: "The real database only gets read queries. Every fix is tried on the copy, and the copy only counted once every check passed.",
+        },
+        highlights: [
+            {
+                title: "Fixes tested without touching production",
+                body: "AIDaR suggests SQL to fix the problems it finds. We run that SQL on our own copy, so the real database only ever gets read queries and every fix is tried somewhere safe first.",
+            },
+            {
+                title: "Every row accounted for",
+                body: "26 source tables became 460M+ result rows and 31M condition rows, 650 GiB in the final copy. Nothing was signed off until the counts, the joins and the business queries all matched.",
+            },
+            {
+                title: "A silent encryption gap, closed",
+                body: "Large files go to S3 in parts, and those parts weren't all getting the encryption setting. Nothing failed, so it was easy to miss. I found it and made KMS encryption required on every write.",
+            },
+        ],
+        numbers: [
+            { value: "650 GiB", label: "moved to AWS RDS" },
+            { value: "490M+", label: "rows copied and verified" },
+        ],
+        results: [
+            "A safe, full copy to test AIDaR's fixes on, while the real database only ever gets read queries.",
+            "A 650 GiB, 490M+ row database moved into AWS RDS, verified by row counts, joins and business queries.",
+            "Encrypted the whole way, with a silent gap in large S3 uploads found and closed.",
+        ],
+    },
+    {
         slug: "dealer-360i",
-        title: "Dealer-360i — Dealership ERP Platform",
+        title: "Dealer-360i: Software for Car Dealerships",
         name: "Dealer-360i",
-        summary: "A multi-tenant ERP for automotive dealerships, built as 16+ NestJS microservices. I built its GraphQL API and its payment service.",
+        summary:
+            "Software that helps car dealerships manage everything from inventory and customer leads to bidding, contracts and payments. I built its GraphQL API and payment service.",
         role: "Backend engineer at Algotix.ai: GraphQL API and payment service",
         links: [],
         technologies: [
@@ -412,31 +1064,225 @@ export const caseStudies: CaseStudy[] = [
             "Payment webhooks, so the platform reacts when a payment's status changes.",
             "PDF invoices.",
         ],
-        diagrams: [
-            {
-                rows: [
-                    [
-                        { label: "Marketing app", detail: "Next.js" },
-                        { label: "Seller app", detail: "Next.js" },
+        system: {
+            showOwnership: true,
+            layers: [
+                {
+                    label: "Apps",
+                    nodes: [
+                        {
+                            id: "marketing",
+                            label: "Marketing app",
+                            detail: "Next.js",
+                            kind: "client",
+                        },
+                        {
+                            id: "seller",
+                            label: "Seller app",
+                            detail: "Next.js: inventory, bids, contracts",
+                            kind: "client",
+                        },
                     ],
-                    [{ label: "Apollo GraphQL gateway", detail: "JWT auth · subscriptions over Redis" }],
-                    [{ label: "GraphQL API", mine: true }],
-                    [
-                        { label: "16+ NestJS services", detail: "inventory, bidding, contracts, leads and more" },
-                        { label: "Payment service", detail: "Authorize.Net · webhooks · PDF invoices", mine: true },
+                },
+                {
+                    label: "Gateway",
+                    nodes: [
+                        {
+                            id: "gateway",
+                            label: "Apollo Gateway",
+                            detail: "JWT auth, GraphQL subscriptions",
+                            kind: "service",
+                            icon: "shield",
+                        },
                     ],
-                    [
-                        { label: "RabbitMQ", detail: "service-to-service, retries, dead letters" },
-                        { label: "Redis pub/sub", detail: "live bids, Pusher as fallback" },
+                },
+                {
+                    label: "API",
+                    nodes: [
+                        {
+                            id: "graphql",
+                            label: "GraphQL API",
+                            detail: "the API the apps call",
+                            kind: "service",
+                            mine: true,
+                        },
                     ],
-                    [
-                        { label: "PostgreSQL" },
-                        { label: "Blob storage", detail: "Azure Blob or Huawei OBS, per tenant" },
+                },
+                {
+                    label: "Services (16+ NestJS)",
+                    nodes: [
+                        {
+                            id: "payment",
+                            label: "Payment service",
+                            detail: "card and e-check, PDF invoices",
+                            kind: "service",
+                            icon: "card",
+                            mine: true,
+                        },
+                        {
+                            id: "core",
+                            label: "Core services",
+                            detail: "inventory, leads, contracts, users…",
+                            kind: "service",
+                        },
+                        {
+                            id: "notify",
+                            label: "Notification services",
+                            detail: "email, SMS, Pusher",
+                            kind: "service",
+                            icon: "bell",
+                        },
+                        {
+                            id: "bidding",
+                            label: "Bidding service",
+                            detail: "validates and orders bids",
+                            kind: "service",
+                            icon: "gavel",
+                        },
                     ],
-                ],
-                caption: "Solid boxes are the parts I built; the rest is the wider platform.",
-            },
-        ],
+                },
+                {
+                    label: "Messaging and data",
+                    nodes: [
+                        {
+                            id: "blob",
+                            label: "Blob storage",
+                            detail: "Azure Blob or Huawei OBS",
+                            kind: "storage",
+                        },
+                        {
+                            id: "pg",
+                            label: "PostgreSQL",
+                            detail: "platform data",
+                            kind: "datastore",
+                        },
+                        {
+                            id: "rabbit",
+                            label: "RabbitMQ",
+                            detail: "events, retries, dead letters",
+                            kind: "queue",
+                        },
+                        {
+                            id: "pubsub",
+                            label: "Redis pub/sub",
+                            detail: "live bids",
+                            kind: "queue",
+                            icon: "radio",
+                        },
+                    ],
+                },
+                {
+                    label: "Third parties",
+                    nodes: [
+                        {
+                            id: "authnet",
+                            label: "Authorize.Net",
+                            detail: "payment processor",
+                            kind: "external",
+                            icon: "card",
+                        },
+                    ],
+                },
+            ],
+            edges: [
+                {
+                    from: "marketing",
+                    to: "gateway",
+                    label: "GraphQL",
+                    step: 1,
+                },
+                {
+                    from: "seller",
+                    to: "gateway",
+                    label: "GraphQL",
+                    step: 1,
+                },
+                {
+                    from: "gateway",
+                    to: "graphql",
+                    label: "verified request",
+                    step: 2,
+                },
+                {
+                    from: "graphql",
+                    to: "payment",
+                    step: 3,
+                },
+                {
+                    from: "graphql",
+                    to: "core",
+                    step: 3,
+                },
+                {
+                    from: "graphql",
+                    to: "bidding",
+                    step: 3,
+                },
+                {
+                    from: "core",
+                    to: "rabbit",
+                    label: "events",
+                    step: 4,
+                    async: true,
+                },
+                {
+                    from: "rabbit",
+                    to: "notify",
+                    label: "events",
+                    step: 4,
+                    async: true,
+                },
+                {
+                    from: "core",
+                    to: "pg",
+                    step: 5,
+                },
+                {
+                    from: "core",
+                    to: "blob",
+                    label: "files",
+                    step: 5,
+                },
+                {
+                    from: "bidding",
+                    to: "pubsub",
+                    label: "new bid",
+                    step: 6,
+                    async: true,
+                },
+                {
+                    from: "pubsub",
+                    to: "gateway",
+                    label: "live bids",
+                    step: 6,
+                    async: true,
+                    route: "right",
+                },
+                {
+                    from: "gateway",
+                    to: "seller",
+                    label: "subscription",
+                    step: 6,
+                },
+                {
+                    from: "payment",
+                    to: "authnet",
+                    label: "charge, webhook back",
+                    step: 7,
+                    route: "left",
+                },
+            ],
+            steps: [
+                "The marketing and seller apps send GraphQL requests to the Apollo gateway, which checks the JWT.",
+                "Verified requests go to the GraphQL API, the part I built.",
+                "The API calls the service that owns the job: inventory, leads, contracts, bidding, payments and more, 16+ NestJS services in all.",
+                "Services send events to each other over RabbitMQ, with retries and dead letters.",
+                "Data lives in PostgreSQL, and files in Azure Blob or Huawei OBS, per tenant.",
+                "A new bid goes out over Redis pub/sub, and the gateway pushes it to the seller app as a live GraphQL subscription.",
+                "The payment service, the other part I built, takes card and e-check payments through Authorize.Net, handles its webhooks, and creates PDF invoices.",
+            ],
+            caption: "It was a team project. Dark boxes are the parts I built; the rest is the wider platform.",
+        },
         services: [
             { name: "api-gateway", role: "Apollo GraphQL gateway, JWT auth, GraphQL subscriptions" },
             { name: "GraphQL API", role: "The API the marketing and seller apps call", mine: true },
@@ -485,9 +1331,10 @@ export const caseStudies: CaseStudy[] = [
     },
     {
         slug: "surgerytrust",
-        title: "SurgeryTrust — Healthcare Platform",
+        title: "SurgeryTrust: Find and Book a Surgeon",
         name: "SurgeryTrust",
-        summary: "Connects patients with verified surgeons for secure bookings, payments and real-time consultations.",
+        summary:
+            "A platform that helps patients find verified surgeons, book appointments, make payments and have real-time consultations. I built it end to end, and it's live.",
         role: "Full-stack engineer at Creatic Pro, built end to end",
         links: [{ label: "Live", url: "https://www.surgerytrust.com/" }],
         technologies: [
@@ -507,22 +1354,126 @@ export const caseStudies: CaseStudy[] = [
             "Patient and surgeon data on MongoDB with Prisma.",
             "A responsive interface with Tailwind CSS and Shadcn UI.",
         ],
-        diagrams: [
-            {
-                rows: [
-                    [
-                        { label: "Patients", detail: "browser" },
-                        { label: "Surgeons", detail: "browser" },
+        system: {
+            layers: [
+                {
+                    label: "People",
+                    nodes: [
+                        {
+                            id: "users",
+                            label: "Patients and surgeons",
+                            detail: "in the browser",
+                            kind: "client",
+                            icon: "users",
+                        },
                     ],
-                    [{ label: "Next.js 15 app", detail: "NextAuth.js sessions · Tailwind · Shadcn UI" }],
-                    [
-                        { label: "MongoDB", detail: "via Prisma" },
-                        { label: "Stripe", detail: "booking payments" },
-                        { label: "Pusher", detail: "real-time consultations" },
+                },
+                {
+                    label: "Next.js 15 app",
+                    nodes: [
+                        {
+                            id: "pages",
+                            label: "Pages and UI",
+                            detail: "Tailwind CSS, Shadcn UI",
+                            kind: "service",
+                            icon: "layout",
+                        },
+                        {
+                            id: "routes",
+                            label: "Server routes",
+                            detail: "bookings, payments, messages",
+                            kind: "service",
+                        },
+                        {
+                            id: "auth",
+                            label: "NextAuth.js",
+                            detail: "sign-in, sessions, accounts",
+                            kind: "service",
+                            icon: "shield",
+                        },
                     ],
-                ],
-            },
-        ],
+                },
+                {
+                    label: "Data and services",
+                    nodes: [
+                        {
+                            id: "db",
+                            label: "MongoDB",
+                            detail: "via Prisma: people and bookings",
+                            kind: "datastore",
+                        },
+                        {
+                            id: "stripe",
+                            label: "Stripe",
+                            detail: "booking payments",
+                            kind: "external",
+                            icon: "card",
+                        },
+                        {
+                            id: "pusher",
+                            label: "Pusher",
+                            detail: "real-time consultations",
+                            kind: "external",
+                            icon: "message",
+                        },
+                    ],
+                },
+            ],
+            edges: [
+                {
+                    from: "users",
+                    to: "pages",
+                    label: "browse, book, chat",
+                    step: 1,
+                },
+                {
+                    from: "pages",
+                    to: "routes",
+                    label: "requests",
+                    step: 2,
+                },
+                {
+                    from: "routes",
+                    to: "auth",
+                    label: "session",
+                    step: 3,
+                },
+                {
+                    from: "routes",
+                    to: "db",
+                    label: "Prisma",
+                    step: 4,
+                },
+                {
+                    from: "routes",
+                    to: "stripe",
+                    label: "payment",
+                    step: 5,
+                },
+                {
+                    from: "routes",
+                    to: "pusher",
+                    label: "message",
+                    step: 6,
+                },
+                {
+                    from: "pusher",
+                    to: "users",
+                    label: "live messages",
+                    step: 6,
+                    async: true,
+                    route: "right",
+                },
+            ],
+            steps: [
+                "Patients and surgeons use the Next.js app in the browser: finding surgeons, booking and talking.",
+                "Pages call server routes for bookings, payments and messages.",
+                "NextAuth.js handles sign-in and sessions, with accounts stored in the database.",
+                "Patients, surgeons and bookings are stored in MongoDB through Prisma.",
+                "Booking payments go through Stripe.",
+                "Consultation messages go through Pusher, so both sides see them in real time.",
+            ],
+        },
         highlights: [
             {
                 title: "Verified surgeons",
@@ -547,14 +1498,14 @@ export const sideProjects: SideProject[] = [
     {
         id: "xissed",
         title: "Xissed",
-        description: "Subscription social platform with real-time chat, notifications and contests.",
+        description: "A membership-based social platform with live chat, notifications and contests.",
         technologies: ["Next.js 15", "TypeScript", "Tailwind CSS", "Prisma", "PostgreSQL", "Pusher", "Stripe", "NextAuth.js"],
         link: "https://xissed.com/",
     },
     {
         id: "dating-app",
         title: "Dating web app",
-        description: "Profiles, likes, follows and real-time messaging.",
+        description: "A dating app with profiles, likes, follows and real-time messaging.",
         technologies: ["Next.js 15", "TypeScript", "Tailwind CSS", "Shadcn UI", "Pusher", "Prisma", "NextAuth.js"],
         link: "https://next-dating-app.vercel.app/",
     },
@@ -603,7 +1554,7 @@ export const contactLinks: ContactLink[] = [
     {
         platform: "Resume",
         label: "Resume",
-        url: "/resume.pdf",
+        url: "/Ahmad_Mamoon_Resume.pdf",
     },
 ];
 

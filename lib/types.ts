@@ -27,17 +27,94 @@ export interface Experience {
     technologies?: string[];
 }
 
-/** One box in an architecture diagram. `mine` marks the parts I built when the project was a team effort. */
-export interface DiagramNode {
+/** What a component is; each kind gets its own shape in the diagram. */
+export type SystemNodeKind =
+    | 'client'
+    | 'service'
+    | 'ai'
+    | 'worker'
+    | 'queue'
+    | 'datastore'
+    | 'storage'
+    | 'external'
+    | 'infra';
+
+export type SystemIcon =
+    | 'monitor'
+    | 'terminal'
+    | 'code'
+    | 'users'
+    | 'server'
+    | 'sparkles'
+    | 'cog'
+    | 'queue'
+    | 'database'
+    | 'folder'
+    | 'cloud'
+    | 'box'
+    | 'message'
+    | 'inbox'
+    | 'send'
+    | 'bell'
+    | 'shield'
+    | 'check'
+    | 'search'
+    | 'package'
+    | 'refresh'
+    | 'activity'
+    | 'workflow'
+    | 'chart'
+    | 'branch'
+    | 'wheel'
+    | 'layers'
+    | 'download'
+    | 'upload'
+    | 'import'
+    | 'shuffle'
+    | 'key'
+    | 'link'
+    | 'hash'
+    | 'wrench'
+    | 'card'
+    | 'gavel'
+    | 'radio'
+    | 'layout';
+
+export interface SystemNode {
+    id: string;
     label: string;
     detail?: string;
+    kind: SystemNodeKind;
+    /** Overrides the kind's default icon. */
+    icon?: SystemIcon;
+    /** The parts I built, shown only when the diagram sets `showOwnership`. */
     mine?: boolean;
 }
 
-/** Rows run top to bottom with an arrow between each; boxes in the same row sit side by side. */
-export interface Diagram {
-    title?: string;
-    rows: DiagramNode[][];
+/** A horizontal band of components; layers stack top to bottom. */
+export interface SystemLayer {
+    label: string;
+    nodes: SystemNode[];
+}
+
+export interface SystemEdge {
+    from: string;
+    to: string;
+    label?: string;
+    /** Background or event-driven messages, drawn dashed. */
+    async?: boolean;
+    /** 1-based index into `steps`. */
+    step?: number;
+    /** Run a long upward edge down the left or right margin instead of across the layers. */
+    route?: 'left' | 'right';
+}
+
+export interface SystemDiagram {
+    layers: SystemLayer[];
+    edges: SystemEdge[];
+    /** The walkthrough under the diagram; edges point at these by number. */
+    steps: string[];
+    showOwnership?: boolean;
     caption?: string;
 }
 
@@ -78,7 +155,7 @@ export interface CaseStudy {
     problem: string[];
     overview: string[];
     built: string[];
-    diagrams: Diagram[];
+    system: SystemDiagram;
     /** Team projects: the whole system, with my parts marked. */
     services?: ServiceRow[];
     highlights: Highlight[];
